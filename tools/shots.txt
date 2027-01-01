@@ -1,16 +1,21 @@
 op Dev
 shot 01_choose_parent
-godborn god zeus
+execute as Dev run godborn god zeus
 effect give Dev minecraft:night_vision infinite 0 true
 gamerule advance_time false
 time set 4000
 weather clear
 key Escape
-godborn favor
+execute as Dev run godborn favor
+execute as Dev run godborn favor
+execute as Dev run godborn favor
+execute as Dev run godborn favor
 key g
 wait 1
 shot 02_skills
 key Escape
+wait 1
+shot 02b_hud
 gamemode spectator Dev
 key F1
 goto olive_hills
@@ -32,9 +37,11 @@ cam 20 55 95 8 0 10
 shot 09_ruin
 cam -75 40 40 -5 0 0
 shot 10_ruin_west
-execute as @e[type=godborn:cyclops,limit=1] at @s run tp Dev ^ ^4 ^12 facing entity @s eyes
+execute as @e[type=godborn:cyclops,limit=1,sort=nearest] at @s run tp Dev ^3 ^4 ^11 facing entity @s eyes
 wait 5
 shot 11_cyclops
+cam 0 7 22 0 3 -8
+shot 11b_ruin_square
 goto labyrinth
 cam -40 40 -40 0 0 0
 shot 12_labyrinth
