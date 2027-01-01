@@ -8,10 +8,8 @@ weather clear
 gamemode spectator Dev
 key F1
 goto oasis_town
-cam 20 50 92 10 0 12
+cam 20 30 75 8 0 8
 shot 01_town
-cam -60 30 50 0 0 5
-shot 02_west
 cam 20 12 52 18 0 30
 shot 03_lake
 cam 21 9 8 20 2 -12
@@ -40,7 +38,4 @@ wait 2
 shot 16_scorpling
 stage giant_scorpion
 data merge entity @e[type=godborn:giant_scorpion,limit=1,sort=nearest] {NoAI:0b}
-burst 20_fight 60 giant_scorpion 1.9
-data merge entity @e[type=godborn:giant_scorpion,limit=1,sort=nearest] {Health:100f}
-burst 30_rage 60 giant_scorpion 1.9
-data get entity @e[type=godborn:giant_scorpion,limit=1,sort=nearest] Health
+burst 20_fight 45 giant_scorpion 1.9
