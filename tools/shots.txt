@@ -16,7 +16,6 @@ time set 4000
 weather clear
 gamerule spawn_mobs false
 difficulty normal
-key Escape
 goto oasis_town
 stage scorpling
 kill @e[type=iron_golem]
