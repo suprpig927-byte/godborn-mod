@@ -25,7 +25,7 @@ public class ScorpionModel extends EntityModel<ScorpionModel.State> {
     private static final Map<Move, Bend[]> POSES = new EnumMap<>(Map.of(
             Move.RAISE, new Bend[]{b("body", -10, 0), b("tail0", -9, 0), b("tail1", -9, 0), b("tail2", -9, 0), b("tail3", -9, 0), b("tail4", -9, 0), b("tail5", -9, 0), b("stinger", -14, 0),
                     b("left_arm", 0, 14), b("right_arm", 0, -14), b("left_finger", 0, -28), b("right_finger", 0, 28)},
-            Move.STING, new Bend[]{b("body", 12, 0), b("tail0", 51, 0), b("tail1", -5, 0), b("tail2", -6, 0), b("tail3", 3, 0), b("tail4", 2, 0), b("tail5", -5, 0), b("stinger", -12, 0),
+            Move.STING, new Bend[]{b("body", 12, 0), b("tail0", 68, 0), b("tail1", -4, 0), b("tail2", -4, 0), b("tail3", -4, 0),
                     b("left_arm", 0, -12), b("right_arm", 0, 12)},
             Move.BURST, new Bend[]{b("body", -28, 0), b("tail0", -14, 0), b("tail1", -12, 0), b("tail2", -10, 0), b("left_arm", -12, 18), b("right_arm", -12, -18), b("left_finger", 0, -34), b("right_finger", 0, 34)},
             Move.SCREECH, new Bend[]{b("body", -16, 0), b("head", -14, 0), b("left_arm", -20, 24), b("right_arm", -20, -24), b("left_finger", 0, -36), b("right_finger", 0, 36), b("left_fang", 0, -24), b("right_fang", 0, 24)}
@@ -112,7 +112,8 @@ public class ScorpionModel extends EntityModel<ScorpionModel.State> {
             w = w * w * (3 - 2 * w);
             for (Bend b : e.getValue()) turn(parts.get(b.part), b.x * Mth.DEG_TO_RAD * w, b.y * Mth.DEG_TO_RAD * w);
         }
-        body.z -= 7 * sting;
+        body.z -= 4 * sting;
+        tail[0].z -= 8 * sting;                 // reaches right over its own head
         body.y -= 3 * s.poses[Move.BURST.ordinal()];
         turn(parts.get("head"), 0, Mth.sin(age * 1.6f) * 0.1f * screech);
         // going under the sand, shaking on the way
