@@ -189,9 +189,9 @@ def both_hands(third, first):
         out[name + '_righthand'] = {'rotation': rot, 'translation': move, 'scale': [size] * 3}
         out[name + '_lefthand'] = {'rotation': [rot[0], -rot[1], -rot[2]], 'translation': move, 'scale': [size] * 3}
     return out
-HOLD = both_hands(([0, -90, 10], [0, 4, .5], .85), ([0, -90, -20], [1.8, 1.9, 0], .44))
-SMALL = both_hands(([0, 0, 0], [0, 4, 1], .5), ([0, -20, 0], [1.6, 2.6, 0], .34))
-SHIELD = both_hands(([0, 180, 0], [0, 3, -2], .9), ([0, -12, 6], [1, 1.6, 0], .42))
+HOLD = both_hands(([0, -90, -35], [0, 3, 2.6], .85), ([0, -90, -20], [1.8, 1.9, 0], .44))
+SMALL = both_hands(([90, 180, 0], [0, 3.5, 2], .5), ([0, -20, 0], [1.6, 2.6, 0], .34))
+SHIELD = both_hands(([90, 180, 0], [0, 4, 1], .9), ([0, -12, 6], [1, 1.6, 0], .42))
 
 def model(name):
     parts = GIFTS[name][0]().parts; els = []
