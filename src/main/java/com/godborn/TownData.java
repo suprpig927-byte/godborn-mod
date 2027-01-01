@@ -164,7 +164,7 @@ public final class TownData extends SavedData {
         int[] tops = Arrays.copyOfRange(n, 3, n.length);
         Town.Road.mend(level, box, n[0] == 1, tops);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, (box.minX() + box.maxX()) / 2.0, tops[0] / 2.0 + 1.5, (box.minZ() + box.maxZ()) / 2.0, 12, 2, 0.3, 2, 0);
-        level.playSound(null, new BlockPos(box.minX(), tops[0] / 2, box.minZ()), SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8f, 1f);
+        level.levelEvent(2001, new BlockPos((box.minX() + box.maxX()) / 2, tops[0] / 2 + 1, (box.minZ() + box.maxZ()) / 2), net.minecraft.world.level.block.Block.getId(Content.PAVING.get().defaultBlockState()));
     }
 
     private static boolean ready(ServerLevel level, Job j) {
