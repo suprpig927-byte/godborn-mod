@@ -1,106 +1,120 @@
-op Dev
+execute as Dev run godborn god zeus
+deop Dev
 gamerule advance_time false
 time set 4000
 weather clear
 gamerule spawn_mobs false
 difficulty normal
+key F1
 goto oasis_town
 stage scorpling
 kill @e[type=iron_golem]
 kill @e[type=godborn:scorpling]
 gamemode survival Dev
-key F1
-key F5
+kill @e[type=mannequin]
+execute as Dev at @s run tp Dev ~ 201 ~ 180 0
+execute as Dev at @s run summon mannequin ~-2 201 ~-4 {Rotation:[-25f,0f],equipment:{mainhand:{id:"godborn:keraunos",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~0 201 ~-4 {Rotation:[0f,0f],equipment:{mainhand:{id:"godborn:storm_feather",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~2 201 ~-4 {Rotation:[25f,0f],equipment:{mainhand:{id:"godborn:tempest_sickle",count:1}},hide_description:true}
+item replace entity Dev weapon.mainhand with godborn:keraunos
+shot h_zeus_keraunos
+item replace entity Dev weapon.mainhand with godborn:tempest_sickle
+shot h_zeus_tempest_sickle
+kill @e[type=mannequin]
+execute as Dev at @s run tp Dev ~ 201 ~ 180 0
+execute as Dev at @s run summon mannequin ~-2 201 ~-4 {Rotation:[-25f,0f],equipment:{mainhand:{id:"godborn:tidebreaker",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~0 201 ~-4 {Rotation:[0f,0f],equipment:{mainhand:{id:"godborn:tritons_conch",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~2 201 ~-4 {Rotation:[25f,0f],equipment:{mainhand:{id:"godborn:coral_blade",count:1}},hide_description:true}
+item replace entity Dev weapon.mainhand with godborn:tidebreaker
+shot h_poseidon_tidebreaker
+item replace entity Dev weapon.mainhand with godborn:coral_blade
+shot h_poseidon_coral_blade
+kill @e[type=mannequin]
+execute as Dev at @s run tp Dev ~ 201 ~ 180 0
+execute as Dev at @s run summon mannequin ~-2 201 ~-4 {Rotation:[-25f,0f],equipment:{mainhand:{id:"godborn:soul_reaper",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~0 201 ~-4 {Rotation:[0f,0f],equipment:{mainhand:{id:"godborn:helm_of_darkness",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~2 201 ~-4 {Rotation:[25f,0f],equipment:{mainhand:{id:"godborn:bident",count:1}},hide_description:true}
+item replace entity Dev weapon.mainhand with godborn:soul_reaper
+shot h_hades_soul_reaper
+item replace entity Dev weapon.mainhand with godborn:bident
+shot h_hades_bident
+kill @e[type=mannequin]
+execute as Dev at @s run tp Dev ~ 201 ~ 180 0
+execute as Dev at @s run summon mannequin ~-2 201 ~-4 {Rotation:[-25f,0f],equipment:{mainhand:{id:"godborn:warbringer",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~0 201 ~-4 {Rotation:[0f,0f],equipment:{mainhand:{id:"godborn:girdle_of_war",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~2 201 ~-4 {Rotation:[25f,0f],equipment:{mainhand:{id:"godborn:drakon_spear",count:1}},hide_description:true}
+item replace entity Dev weapon.mainhand with godborn:warbringer
+shot h_ares_warbringer
+item replace entity Dev weapon.mainhand with godborn:drakon_spear
+shot h_ares_drakon_spear
+kill @e[type=mannequin]
+execute as Dev at @s run tp Dev ~ 201 ~ 180 0
+execute as Dev at @s run summon mannequin ~-2 201 ~-4 {Rotation:[-25f,0f],equipment:{mainhand:{id:"godborn:pallas_spear",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~0 201 ~-4 {Rotation:[0f,0f],equipment:{mainhand:{id:"godborn:olive_wreath",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~2 201 ~-4 {Rotation:[25f,0f],equipment:{mainhand:{id:"godborn:gorgon_aegis",count:1}},hide_description:true}
+item replace entity Dev weapon.mainhand with godborn:pallas_spear
+shot h_athena_pallas_spear
+item replace entity Dev weapon.mainhand with godborn:gorgon_aegis
+shot h_athena_gorgon_aegis
+kill @e[type=mannequin]
+execute as Dev at @s run tp Dev ~ 201 ~ 180 0
+execute as Dev at @s run summon mannequin ~-2 201 ~-4 {Rotation:[-25f,0f],equipment:{mainhand:{id:"godborn:volcano_hammer",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~0 201 ~-4 {Rotation:[0f,0f],equipment:{mainhand:{id:"godborn:ember_of_lemnos",count:1}},hide_description:true}
+execute as Dev at @s run summon mannequin ~2 201 ~-4 {Rotation:[25f,0f],equipment:{mainhand:{id:"godborn:furnace_blade",count:1}},hide_description:true}
+item replace entity Dev weapon.mainhand with godborn:volcano_hammer
+shot h_hephaestus_volcano_hammer
+item replace entity Dev weapon.mainhand with godborn:furnace_blade
+shot h_hephaestus_furnace_blade
+item replace entity Dev weapon.mainhand with godborn:tritons_conch
+shot h_z_conch
+kill @e[type=mannequin]
+clear Dev
+execute as Dev run godborn god hades
+give Dev minecraft:stick
+give Dev godborn:helm_of_darkness
+effect clear Dev
+execute as Dev at @s run summon husk ~2 201 ~-5 {Tags:["t"]}
+execute as Dev at @s run summon husk ~-2 201 ~-5 {Tags:["t"]}
+wait 12
+data get entity Dev Health
+clear Dev
+wait 10
+data get entity Dev Health
+kill @e[type=husk]
+effect give Dev minecraft:resistance infinite 4 true
 gift zeus keraunos 1
 gift zeus tempest_sickle 3
 gift poseidon tidebreaker 1
-gift poseidon coral_blade 1
 gift hades soul_reaper 1
 gift hades bident 1
-gift ares warbringer 5
-gift ares drakon_spear 1
+gift ares warbringer 1
 gift athena pallas_spear 1
 gift athena gorgon_aegis 1
 gift hephaestus volcano_hammer 1
 gift hephaestus furnace_blade 5
-gift poseidon tritons_conch 0
-gift ares girdle_of_war 0
-gift athena olive_wreath 0
-gift hades helm_of_darkness 0
-effect clear Dev
-wait 8
-data get entity Dev Health
+key F1
 clear Dev
-wait 9
-data get entity Dev Health
 kill @e[type=husk]
-execute as Dev run godborn god ares
-give Dev godborn:girdle_of_war
-damage Dev 1000 minecraft:mob_attack
-data get entity Dev Health
-effect give Dev minecraft:instant_health 1 5
-execute as Dev run godborn god hephaestus
-clear Dev
-item replace entity Dev weapon.mainhand with godborn:ember_of_lemnos
-give Dev raw_iron 12
-give Dev beef 5
-give Dev stick 3
-give Dev iron_pickaxe[damage=50]
-wait 1
-click 3
-wait 4
-data get entity Dev Inventory
-execute as Dev run godborn god zeus
-clear Dev
-item replace entity Dev weapon.mainhand with godborn:storm_feather
-click 3
-wait 2
-weather query
-shot 50_storm
-weather clear
-execute as Dev at @s run tp Dev ~ ~ ~ 180 45
-execute as Dev at @s run setblock ~ ~ ~-2 godborn:altar
-item replace entity Dev weapon.mainhand with godborn:minotaur_horn 4
-click 3
-wait 1
-click 3
-wait 1
-click 3
-wait 1
-click 3
-wait 1
-data get entity Dev Inventory
-data get entity Dev SelectedItem
-key F5
-key F5
-clear Dev
 give Dev godborn:keraunos
 give Dev godborn:tempest_sickle
+give Dev godborn:storm_feather
 give Dev godborn:tidebreaker
 give Dev godborn:coral_blade
+give Dev godborn:tritons_conch
 give Dev godborn:soul_reaper
 give Dev godborn:bident
+give Dev godborn:helm_of_darkness
 give Dev godborn:warbringer
 give Dev godborn:drakon_spear
+give Dev godborn:girdle_of_war
 give Dev godborn:pallas_spear
 give Dev godborn:gorgon_aegis
+give Dev godborn:olive_wreath
 give Dev godborn:volcano_hammer
 give Dev godborn:furnace_blade
-give Dev godborn:storm_feather
-give Dev godborn:tritons_conch
-give Dev godborn:helm_of_darkness
-give Dev godborn:girdle_of_war
-give Dev godborn:olive_wreath
 give Dev godborn:ember_of_lemnos
-key 1
-shot 60_first_spear
-key 7
-shot 61_first_sword
-item replace entity Dev weapon.mainhand with godborn:gorgon_aegis
-shot 62_first_shield
-item replace entity Dev weapon.mainhand with godborn:olive_wreath
-shot 63_first_relic
-key F1
 key e
 mouse 560 440
 shot 64_bag
+mouse 604 440
+shot 65_bag
