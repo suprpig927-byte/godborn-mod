@@ -30,6 +30,17 @@ jobs:
           msg=$( (grep -iE "error|exception|went wrong" -A3 build.log || tail -40 build.log) | head -80 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
           echo "::error title=Build errors::${msg}"
 
+      # When a game update renames something, this lists what the class really has now.
+      - name: Show the real method names
+        if: failure()
+        shell: bash
+        run: |
+          jar=$(find build -name "*.jar" -path "*artifacts*" ! -name "*sources*" ! -name "*resources*" -size +5M | head -1); echo "$jar"
+          unzip -l "$jar" | awk '{print $4}' | grep "\.class$" > classes.txt
+          grep -oP "(location: .*(of type|class|interface) )\K\w+" build.log | sort -u | while read -r c; do
+            grep -E "^net/minecraft/(.*/)?$c\.class$" classes.txt | head -2 | while read -r f; do echo "== $f"; javap -cp "$jar" -protected "$(echo "${f%.class}" | tr / .)"; done
+          done
+
       - uses: actions/upload-artifact@v4
         with:
           name: godborn
