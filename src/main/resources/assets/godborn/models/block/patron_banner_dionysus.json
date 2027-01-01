@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "godborn:block/patron_banner_dionysus",
+    "gold": "godborn:block/gold",
+    "particle": "godborn:block/gold"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        -12,
+        1
+      ],
+      "to": [
+        15,
+        15,
+        1.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0,
+            0,
+            8,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            8,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -1,
+        14,
+        0.5
+      ],
+      "to": [
+        17,
+        15.5,
+        2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#gold"
+        },
+        "south": {
+          "texture": "#gold"
+        },
+        "east": {
+          "texture": "#gold"
+        },
+        "west": {
+          "texture": "#gold"
+        },
+        "up": {
+          "texture": "#gold"
+        },
+        "down": {
+          "texture": "#gold"
+        }
+      }
+    }
+  ]
+}

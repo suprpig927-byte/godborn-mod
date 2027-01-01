@@ -51,7 +51,7 @@ public final class Gifts {
     /** Things that only matter for a few seconds, so they aren't saved. */
     private static final class Combat {
         int streak;                 // hits in a row, for Warbringer, the sickle and the Furnace Blade
-        long lastHit, overheat, attacked, leapt = -1, vanished;
+        long lastHit, overheat, attacked, leapt = -1, vanished, mirror, flying;
         int lunge;
         final java.util.Set<UUID> stabbed = new java.util.HashSet<>();
     }
@@ -59,9 +59,14 @@ public final class Gifts {
     /** Enemies marked by the Pallas Spear, and until when. */
     private static final Map<UUID, Long> MARKED = new HashMap<>();
 
+    static boolean mirrored(ServerPlayer p) { Combat c = COMBAT.get(p.getUUID()); return c != null && c.mirror > p.level().getGameTime(); }
+
     private static Combat combat(ServerPlayer p) { return COMBAT.computeIfAbsent(p.getUUID(), u -> new Combat()); }
 
-    static void forget(ServerPlayer p) { COMBAT.remove(p.getUUID()); }
+    static void forget(ServerPlayer p) {
+        land(p);
+        COMBAT.remove(p.getUUID());
+    }
 
     static void clear() {
         COMBAT.clear();
@@ -278,8 +283,219 @@ public final class Gifts {
                 Powers.particles(p, ParticleTypes.LAVA, 25, 0.4, 0.1);
                 Powers.sound(p, SoundEvents.BLAZE_SHOOT.value(), 1f, 0.5f);
             }
+            case PEACOCK_SCEPTER -> {
+                for (LivingEntity e : Powers.cone(p, 12, 0.5)) {
+                    Powers.hurt(p, e, 7 * power);
+                    Powers.particles(e, ParticleTypes.GLOW, 15, 0.4, 0.1);
+                }
+                for (int i = -4; i <= 4; i++) trail(level, p.getEyePosition().subtract(0, 0.4, 0), p.getEyePosition().add(look.yRot(i * 0.14f).scale(11)), i % 2 == 0 ? ParticleTypes.GLOW : ParticleTypes.SCRAPE, 0.06);
+                Powers.sound(p, SoundEvents.PARROT_FLY, 1.5f, 0.6f);
+            }
+            case HESPERIDES_APPLE -> {
+                p.heal(p.getMaxHealth());
+                p.getFoodData().eat(8, 1f);
+                Powers.particles(p, ParticleTypes.HEART, 12, 0.6, 0);
+                Powers.particles(p, ParticleTypes.END_ROD, 30, 0.5, 0.05);
+                Powers.sound(p, SoundEvents.PLAYER_BURP, 0.7f, 1.2f);
+            }
+            case ARGUS_BLADE -> {
+                for (LivingEntity e : Powers.near(p, p.position(), 11)) {
+                    if (!p.hasLineOfSight(e)) continue;
+                    trail(level, p.getEyePosition(), e.getBoundingBox().getCenter(), ParticleTypes.GLOW, 0.03);
+                    Powers.hurt(p, e, 6 * power);
+                }
+                ring(p, 1.5, ParticleTypes.GLOW, 30);
+                Powers.sound(p, SoundEvents.ELDER_GUARDIAN_CURSE, 0.4f, 1.8f);
+            }
+            case HARVEST_FLAIL -> {
+                Vec3 flat = look.multiply(1, 0, 1).normalize();
+                for (LivingEntity e : Powers.cone(p, 12, 0.8)) {
+                    Powers.hurt(p, e, 9 * power);
+                    Powers.push(e, new Vec3(0, tough(e) ? 0.3 : 0.75, 0));
+                }
+                for (int i = 1; i <= 12; i++) {
+                    Vec3 at = p.position().add(flat.scale(i));
+                    level.sendParticles(new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState()), at.x, at.y + 0.3, at.z, 22, 0.5, 0.5, 0.5, 0.1);
+                }
+                Powers.sound(p, SoundEvents.MACE_SMASH_GROUND_HEAVY, 1f, 0.7f);
+            }
+            case CORNUCOPIA -> {
+                for (ServerPlayer f : friends(p, 10)) {
+                    for (ItemStack food : List.of(new ItemStack(Content.HEROS_LOAF.get()), new ItemStack(Content.HONEYED_DATES.get(), 2), new ItemStack(net.minecraft.world.item.Items.GOLDEN_CARROT, 4), new ItemStack(net.minecraft.world.item.Items.APPLE, 4)))
+                        if (!f.getInventory().add(food)) f.spawnAtLocation(level, food);
+                    Powers.particles(f, ParticleTypes.HAPPY_VILLAGER, 20, 0.5, 0.05);
+                }
+                Powers.sound(p, SoundEvents.ITEM_PICKUP, 1f, 0.7f);
+            }
+            case BRIAR_STAFF -> {
+                for (LivingEntity e : Powers.near(p, p.position(), 6.5)) {
+                    Powers.hurt(p, e, 6 * power);
+                    hold(p, e, tough(e) ? 30 : 60);
+                    e.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1), p);
+                }
+                for (int r = 2; r <= 6; r += 2) ring(p, r, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()), r * 16);
+                Powers.sound(p, SoundEvents.GRASS_BREAK, 1.5f, 0.5f);
+            }
+            case SUNBOW -> shoot(p, 0, 3.2f, 3.2 * power, true);
+            case MOONBOW -> { for (int i = -1; i <= 1; i++) shoot(p, i * 7, 3f, 2.4 * power, false); }
+            case SUN_DISC -> {
+                for (LivingEntity e : Powers.near(p, p.position(), 14)) {
+                    boolean dead = e.is(EntityTypeTags.UNDEAD);
+                    Powers.hurt(p, e, (dead ? 12 : 5) * power);
+                    if (dead) e.igniteForSeconds(8);
+                    e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0), p);
+                    e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0), p);
+                }
+                for (int r = 2; r <= 14; r += 3) ring(p, r, ParticleTypes.END_ROD, r * 10);
+                Powers.sound(p, SoundEvents.BEACON_ACTIVATE, 1.5f, 1.6f);
+            }
+            case GOLDEN_LYRE -> {
+                for (LivingEntity e : Powers.near(p, p.position(), 8)) {
+                    Powers.hurt(p, e, 5 * power);
+                    Powers.knock(e, p.position(), tough(e) ? 0.4 : 1.3, 0.35);
+                }
+                for (ServerPlayer f : friends(p, 10)) f.heal(4 * power);
+                for (int r = 2; r <= 8; r += 2) ring(p, r, ParticleTypes.NOTE, r * 5);
+                for (float pitch : new float[]{0.8f, 1f, 1.2f, 1.6f}) Powers.sound(p, SoundEvents.NOTE_BLOCK_HARP.value(), 1.5f, pitch);
+            }
+            case SILVER_STAG -> {
+                for (ServerPlayer f : friends(p, 14)) {
+                    f.addEffect(new MobEffectInstance(MobEffects.SPEED, 300, 2), p);
+                    f.addEffect(new MobEffectInstance(MobEffects.JUMP_BOOST, 300, 1), p);
+                    Powers.particles(f, ParticleTypes.END_ROD, 20, 0.5, 0.05);
+                }
+                Powers.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.4f);
+            }
+            case MOONFANG -> {
+                LivingEntity prey = Magic.pick(p, 18, e -> Powers.canHit(p, e));
+                if (prey == null) return nobody(p);
+                Vec3 behind = prey.position().subtract(Vec3.directionFromRotation(0, prey.getYRot()).scale(prey.getBbWidth() / 2 + 1.2));
+                if (!level.noCollision(p, p.getBoundingBox().move(behind.subtract(p.position())))) behind = prey.position().add(p.position().subtract(prey.position()).multiply(1, 0, 1).normalize().scale(1.5));
+                Powers.particles(p, ParticleTypes.END_ROD, 20, 0.4, 0.05);
+                p.teleportTo(level, behind.x, behind.y, behind.z, java.util.Set.of(), prey.getYRot(), 10, true);
+                p.fallDistance = 0;
+                Powers.particles(p, ParticleTypes.END_ROD, 20, 0.4, 0.05);
+                Powers.sound(p, SoundEvents.ENDERMAN_TELEPORT, 0.6f, 1.6f);
+            }
+            case ROSE_WHIP -> {
+                for (LivingEntity e : Powers.cone(p, 12, 0.6)) {
+                    Powers.hurt(p, e, 6 * power);
+                    Magic.pull(e, p.position(), tough(e) ? 0.5 : 1.3);
+                    trail(level, p.getEyePosition().subtract(0, 0.5, 0), e.getBoundingBox().getCenter(), ParticleTypes.CHERRY_LEAVES, 0.05);
+                }
+                Powers.sound(p, SoundEvents.PLAYER_ATTACK_SWEEP, 1.2f, 1.5f);
+            }
+            case MIRROR_OF_APHRODITE -> {
+                combat(p).mirror = now + 100;
+                ring(p, 1.2, ParticleTypes.END_ROD, 30);
+                Powers.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 1.8f);
+            }
+            case HEARTPIERCER -> {
+                if (!(Magic.pick(p, 20, e -> e instanceof Mob && Powers.canHit(p, e)) instanceof Mob m)) return nobody(p);
+                trail(level, p.getEyePosition().subtract(0, 0.3, 0), m.getBoundingBox().getCenter(), ParticleTypes.HEART, 0.02);
+                Magic.charm(p, m, 300);
+            }
+            case CADUCEUS -> {
+                for (LivingEntity e : Powers.cone(p, 11, 0.5)) {
+                    hold(p, e, tough(e) ? 40 : 100);
+                    e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0), p);
+                    e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 3), p);
+                    if (e instanceof Mob m && !tough(e)) m.setTarget(null);
+                    level.sendParticles(ParticleTypes.NOTE, e.getX(), e.getY() + e.getBbHeight() + 0.4, e.getZ(), 4, 0.3, 0.1, 0.3, 0);
+                }
+                Powers.fan(p, 10, ParticleTypes.ENCHANT, 8);
+                Powers.sound(p, SoundEvents.AMETHYST_BLOCK_CHIME, 1.5f, 0.6f);
+            }
+            case TALARIA -> {
+                var fly = p.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+                if (fly == null) return false;
+                fly.removeModifier(Godborn.id("talaria"));
+                fly.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(Godborn.id("talaria"), 1, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+                combat(p).flying = now + 200;
+                Powers.push(p, new Vec3(look.x * 0.4, 0.8, look.z * 0.4));
+                p.getAbilities().flying = true;
+                p.onUpdateAbilities();
+                Powers.particles(p, ParticleTypes.CLOUD, 30, 0.4, 0.1);
+                Powers.sound(p, SoundEvents.PARROT_FLY, 1.5f, 0.8f);
+            }
+            case HARPE_OF_HERMES, PANTHER_CLAWS -> {
+                Vec3 flat = look.multiply(1, 0, 1);
+                boolean claws = gift == Gift.PANTHER_CLAWS;
+                Powers.push(p, (flat.lengthSqr() < 0.001 ? flat : flat.normalize().scale(claws ? 1.2 : 1.6)).add(0, claws ? 0.45 : 0.1, 0));
+                Combat c = combat(p);
+                c.lunge = claws ? 12 : 7;
+                c.stabbed.clear();
+                Powers.softLand(p, 60);
+                Powers.particles(p, ParticleTypes.CLOUD, 12, 0.3, 0.05);
+                Powers.sound(p, claws ? SoundEvents.RAVAGER_ROAR : SoundEvents.BREEZE_JUMP, claws ? 0.5f : 1f, claws ? 1.9f : 1.5f);
+            }
+            case THYRSUS -> {
+                Vec3 at = Powers.aim(p, 26);
+                for (LivingEntity e : Powers.near(p, at, 5)) {
+                    Powers.hurt(p, e, 7 * power);
+                    e.addEffect(new MobEffectInstance(MobEffects.POISON, 120, 1), p);
+                    Powers.knock(e, at, 0.5, 0.35);
+                }
+                level.sendParticles(ParticleTypes.WITCH, at.x, at.y + 0.6, at.z, 90, 2, 0.6, 2, 0.1);
+                level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.6, at.z, 4, 1, 0.3, 1, 0);
+                level.playSound(null, BlockPos.containing(at), SoundEvents.SLIME_BLOCK_BREAK, p.getSoundSource(), 1.5f, 0.6f);
+            }
+            case ENDLESS_KYLIX -> {
+                var gifts = List.of(MobEffects.STRENGTH, MobEffects.SPEED, MobEffects.REGENERATION, MobEffects.RESISTANCE, MobEffects.ABSORPTION);
+                var blessing = gifts.get(p.getRandom().nextInt(gifts.size()));
+                for (ServerPlayer f : friends(p, 12)) {
+                    f.addEffect(new MobEffectInstance(blessing, 600, blessing == MobEffects.RESISTANCE ? 0 : 1), p);
+                    Powers.particles(f, ParticleTypes.WITCH, 20, 0.5, 0.1);
+                }
+                Powers.sound(p, SoundEvents.GENERIC_DRINK.value(), 1f, 0.8f);
+            }
+            case HEARTHKEEPER -> {
+                blast(p, p.position(), 6, 7 * power, true);
+                for (ServerPlayer f : friends(p, 8)) { f.heal(4 * power); Powers.particles(f, ParticleTypes.HEART, 5, 0.5, 0); }
+                for (int r = 2; r <= 6; r += 2) ring(p, r, ParticleTypes.FLAME, r * 12);
+                Powers.sound(p, SoundEvents.FIRECHARGE_USE, 1.2f, 0.7f);
+            }
+            case ETERNAL_FLAME -> Magic.hearth(p, 240, true);
+            case SKILLET -> {
+                LivingEntity e = Magic.pick(p, 6, x -> Powers.canHit(p, x));
+                if (e == null) return nobody(p);
+                Powers.hurt(p, e, 14 * power);
+                hold(p, e, tough(e) ? 30 : 60);
+                Powers.push(e, new Vec3(look.x * 0.6, tough(e) ? 0.3 : 0.8, look.z * 0.6));
+                Powers.particles(e, ParticleTypes.CRIT, 50, 0.4, 0.6);
+                Powers.sound(e, SoundEvents.ANVIL_LAND, 1.2f, 1.5f);
+                p.sendOverlayMessage(Component.literal("BONK!").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            }
         }
         return true;
+    }
+
+    private static boolean nobody(ServerPlayer p) {
+        p.sendOverlayMessage(Component.literal("Look at an enemy first.").withStyle(ChatFormatting.GRAY));
+        return false;
+    }
+
+    /** A divine arrow. It can't be picked up, and it vanishes soon after landing. */
+    private static void shoot(ServerPlayer p, float turn, float speed, double damage, boolean sun) {
+        var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(p.level(), p, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
+        arrow.shootFromRotation(p, p.getXRot(), p.getYRot() + turn, 0, speed, 0.4f);
+        arrow.setBaseDamage(damage);
+        arrow.pickup = net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED;
+        if (sun) arrow.igniteForSeconds(30);
+        else arrow.setGlowingTag(true);
+        arrow.addTag(Magic.ARROW);
+        p.level().addFreshEntity(arrow);
+        Powers.sound(p, SoundEvents.ARROW_SHOOT, 1f, sun ? 0.9f : 1.3f);
+    }
+
+    /** The end of a flight with the Talaria. */
+    private static void land(ServerPlayer p) {
+        var fly = p.getAttribute(net.neoforged.neoforge.common.NeoForgeMod.CREATIVE_FLIGHT);
+        if (fly == null || !fly.hasModifier(Godborn.id("talaria"))) return;
+        fly.removeModifier(Godborn.id("talaria"));
+        if (!p.mayFly()) p.getAbilities().flying = false;
+        p.onUpdateAbilities();
+        Powers.softLand(p, 200);
     }
 
     // ------------------------------------------------------------------ hitting something
@@ -292,6 +508,7 @@ public final class Gifts {
             if (!GodData.of(p).is(g.god)) amount *= 0.6f;
             else if (g == Gift.WARBRINGER) { Combat c = combat(p); amount *= 1f + 0.08f * (now - c.lastHit < 80 ? Math.min(5, c.streak) : 0); }
             else if (g == Gift.TIDEBREAKER && p.isInWaterOrRain()) amount *= 1.3f;
+            else if (g == Gift.MOONFANG && Vec3.directionFromRotation(0, victim.getYRot()).dot(p.position().subtract(victim.position()).multiply(1, 0, 1).normalize()) < -0.2) amount *= 1.4f;
             else if (g == Gift.BIDENT && victim.hasEffect(MobEffects.SLOWNESS)) amount *= 1.3f;
         }
         Long until = MARKED.get(victim.getUUID());
@@ -327,6 +544,29 @@ public final class Gifts {
             case WARBRINGER -> {
                 if (c.streak >= 5) Powers.particles(target, ParticleTypes.CRIT, 20, 0.4, 0.4);
             }
+            case PEACOCK_SCEPTER -> target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 0), p);
+            case HARVEST_FLAIL, SKILLET -> Powers.knock(target, p.position(), tough(target) ? 0.3 : 1.4, tough(target) ? 0.1 : 0.45);
+            case BRIAR_STAFF -> target.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1), p);
+            case GOLDEN_LYRE -> {
+                Powers.near(p, target.position(), 7).stream().filter(e -> e != target).min(Comparator.comparingDouble(target::distanceToSqr)).ifPresent(e -> {
+                    trail(level, target.getBoundingBox().getCenter(), e.getBoundingBox().getCenter(), ParticleTypes.NOTE, 0.05);
+                    Powers.hurt(p, e, 4 * power);
+                });
+                Powers.sound(p, SoundEvents.NOTE_BLOCK_HARP.value(), 1f, 0.8f + 0.2f * (c.streak % 5));
+            }
+            case HEARTPIERCER -> { for (ServerPlayer f : friends(p, 10)) if (f != p) f.heal(1); }
+            case CADUCEUS -> { if (c.streak % 4 == 0) hold(p, target, 30); }
+            case HARPE_OF_HERMES -> p.addEffect(new MobEffectInstance(MobEffects.SPEED, 70, Math.min(3, c.streak - 1), false, false, true), p);
+            case THYRSUS -> {
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1), p);
+                target.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 100, 0), p);
+                Powers.particles(target, ParticleTypes.WITCH, 8, 0.3, 0.05);
+            }
+            case PANTHER_CLAWS -> target.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 1), p);
+            case HEARTHKEEPER -> {
+                if (target.isOnFire()) p.heal(1);
+                target.igniteForSeconds(5);
+            }
             case PALLAS_SPEAR -> mark(target, now);
             case VOLCANO_HAMMER -> target.igniteForSeconds(5);
             case FURNACE_BLADE -> {
@@ -361,13 +601,42 @@ public final class Gifts {
                 for (LivingEntity e : Powers.near(p, p.position().add(p.getLookAngle().multiply(1, 0, 1)), 2.6)) if (c.stabbed.add(e.getUUID())) Powers.hurt(p, e, 8 * Powers.strength(p, d));
                 Powers.particles(p, ParticleTypes.CRIT, 8, 0.3, 0.1);
             }
+            if (c.flying > 0 && now >= c.flying) {
+                c.flying = 0;
+                land(p);
+            } else if (c.flying > 0 && p.tickCount % 3 == 0) Powers.particles(p, ParticleTypes.CLOUD, 2, 0.3, 0.01);
+            if (now < c.mirror && p.tickCount % 6 == 0) ring(p, 1, ParticleTypes.END_ROD, 6);
             if (now < c.overheat && p.tickCount % 3 == 0) Powers.particles(p, ParticleTypes.FLAME, 2, 0.5, 0.02);
         }
+        if (d.is(God.HERMES) && p.tickCount % 5 == 0 && !p.onGround() && p.isShiftKeyDown() && !p.getAbilities().flying && carries(p, Gift.TALARIA))
+            p.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 12, 0, true, false, false));
         if (p.tickCount % 40 != 0) return;
+        boolean apple = relic(p, Gift.HESPERIDES_APPLE);
+        var health = p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+        if (health != null && health.hasModifier(Godborn.id("apple")) != apple) {
+            health.removeModifier(Godborn.id("apple"));
+            if (apple) health.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(Godborn.id("apple"), 4, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+            else if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+        }
         if (MARKED.size() > 64) MARKED.values().removeIf(until -> until < now);
         switch (d.parent()) {
             case POSEIDON -> {
                 if (p.isInWater() && carries(p, Gift.TRITONS_CONCH)) p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 260, 0, true, false, false));
+            }
+            case HERA -> {
+                if (held(p) == Gift.ARGUS_BLADE) for (LivingEntity e : Powers.near(p, p.position(), 14)) if (Powers.hostile(e)) e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 60, 0, true, false));
+            }
+            case DEMETER -> {
+                if (p.tickCount % 120 == 0 && p.getFoodData().getFoodLevel() < 20 && carries(p, Gift.CORNUCOPIA)) p.getFoodData().eat(1, 0.5f);
+            }
+            case APOLLO -> {
+                if (p.tickCount % 80 == 0 && p.getHealth() < p.getMaxHealth() && level.isBrightOutside() && level.canSeeSky(p.blockPosition()) && carries(p, Gift.SUN_DISC)) p.heal(1);
+            }
+            case ARTEMIS -> {
+                if (level.canSeeSky(p.blockPosition()) && carries(p, Gift.SILVER_STAG)) p.addEffect(new MobEffectInstance(MobEffects.SPEED, 60, 0, true, false, false));
+            }
+            case HESTIA -> {
+                if (carries(p, Gift.ETERNAL_FLAME)) p.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0, true, false, false));
             }
             case ATHENA -> {
                 if (p.tickCount % 80 == 0 && carries(p, Gift.OLIVE_WREATH)) for (ServerPlayer f : friends(p, 10)) if (f.getHealth() < f.getMaxHealth()) f.heal(1);
@@ -421,25 +690,25 @@ public final class Gifts {
     // ------------------------------------------------------------------ helpers
 
     /** Bosses shrug off some of it. */
-    private static boolean tough(LivingEntity e) { return e.getMaxHealth() >= 80; }
+    static boolean tough(LivingEntity e) { return e.getMaxHealth() >= 80; }
 
     private static void mark(LivingEntity e, long now) {
         MARKED.put(e.getUUID(), now + 100);
         e.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
     }
 
-    private static void hold(ServerPlayer p, LivingEntity e, int ticks) {
+    static void hold(ServerPlayer p, LivingEntity e, int ticks) {
         e.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 6), p);
         e.setDeltaMovement(0, Math.min(0, e.getDeltaMovement().y), 0);
     }
 
-    private static void zap(ServerPlayer p, LivingEntity from, LivingEntity to, float damage) {
+    static void zap(ServerPlayer p, LivingEntity from, LivingEntity to, float damage) {
         trail(p.level(), from.getBoundingBox().getCenter(), to.getBoundingBox().getCenter(), ParticleTypes.ELECTRIC_SPARK, 0.05);
         Powers.hurt(p, to, damage);
     }
 
     /** Hurts and throws back everyone around a spot. Blocks are safe. */
-    private static void blast(ServerPlayer p, Vec3 at, double radius, float damage, boolean fire) {
+    static void blast(ServerPlayer p, Vec3 at, double radius, float damage, boolean fire) {
         for (LivingEntity e : Powers.near(p, at, radius)) {
             Powers.hurt(p, e, damage);
             Powers.knock(e, at, tough(e) ? 0.3 : 0.9, tough(e) ? 0.1 : 0.45);
@@ -447,20 +716,20 @@ public final class Gifts {
         }
     }
 
-    private static void lightning(ServerLevel level, Vec3 at) {
+    static void lightning(ServerLevel level, Vec3 at) {
         LightningBolt bolt = new LightningBolt(EntityTypes.LIGHTNING_BOLT, level);
         bolt.setPos(at);
         bolt.setVisualOnly(true);
         level.addFreshEntity(bolt);
     }
 
-    private static void trail(ServerLevel level, Vec3 from, Vec3 to, ParticleOptions type, double spread) {
+    static void trail(ServerLevel level, Vec3 from, Vec3 to, ParticleOptions type, double spread) {
         Vec3 way = to.subtract(from);
         int n = Math.max(1, (int) (way.length() * 3));
         for (int i = 0; i <= n; i++) { Vec3 at = from.add(way.scale((double) i / n)); level.sendParticles(type, at.x, at.y, at.z, 1, spread, spread, spread, 0); }
     }
 
-    private static void ring(Entity at, double radius, ParticleOptions type, int count) {
+    static void ring(Entity at, double radius, ParticleOptions type, int count) {
         if (!(at.level() instanceof ServerLevel level)) return;
         for (int i = 0; i < count; i++) {
             double a = i * Math.PI * 2 / count;
@@ -469,7 +738,7 @@ public final class Gifts {
     }
 
     /** You, and every player nearby you can't or don't want to hurt. */
-    private static List<ServerPlayer> friends(ServerPlayer p, double range) {
+    static List<ServerPlayer> friends(ServerPlayer p, double range) {
         List<ServerPlayer> out = new ArrayList<>();
         for (ServerPlayer f : p.level().players()) {
             if (!f.isAlive() || f.isSpectator() || f.distanceToSqr(p) > range * range) continue;

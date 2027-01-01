@@ -31,7 +31,39 @@ public enum Gift {
 
     VOLCANO_HAMMER(God.HEPHAESTUS, 7, -3.2f, 9, "Sets enemies on fire.", "Smash the ground in a ring of fire."),
     EMBER_OF_LEMNOS(God.HEPHAESTUS, 30, "Slowly repairs everything you carry.", "Smelt the ore and cook the food you carry."),
-    FURNACE_BLADE(God.HEPHAESTUS, 5, -2.5f, 20, "Heats up as you fight. Every fifth hit explodes.", "Overheat: every hit explodes for 5 seconds.");
+    FURNACE_BLADE(God.HEPHAESTUS, 5, -2.5f, 20, "Heats up as you fight. Every fifth hit explodes.", "Overheat: every hit explodes for 5 seconds."),
+
+    PEACOCK_SCEPTER(God.HERA, 4, -2.6f, 9, "Enemies you hit do less damage.", "A fan of feathers strikes everything in front of you."),
+    HESPERIDES_APPLE(God.HERA, 120, "You have 2 more hearts.", "One bite heals you completely."),
+    ARGUS_BLADE(God.HERA, 4, -2.3f, 12, "While you hold it, you see nearby enemies through walls.", "A hundred eyes open and strike every enemy around you."),
+
+    HARVEST_FLAIL(God.DEMETER, 6, -3f, 10, "Knocks enemies far back.", "Split the ground in front of you."),
+    CORNUCOPIA(God.DEMETER, 180, "You never go hungry.", "Pour out a feast for you and your friends."),
+    BRIAR_STAFF(God.DEMETER, 4, -2.5f, 12, "Thorns poison whoever you hit.", "A ring of briars holds and hurts everyone around you."),
+
+    SUNBOW(God.APOLLO, 2, -2.4f, 1, "Never needs arrows.", "Shoot a burning arrow of sunlight."),
+    SUN_DISC(God.APOLLO, 45, "Sunlight slowly heals you.", "A blinding flash. The undead burn."),
+    GOLDEN_LYRE(God.APOLLO, 4, -2.4f, 12, "Each hit plays a note that strikes one more enemy.", "A chord blasts enemies away and heals friends."),
+
+    MOONBOW(God.ARTEMIS, 2, -2.4f, 2, "Never needs arrows.", "Shoot three moonlight arrows at once."),
+    SILVER_STAG(God.ARTEMIS, 45, "You run faster under the open sky.", "You and your friends run and leap like deer for 15 seconds."),
+    MOONFANG(God.ARTEMIS, 2, -1.8f, 8, "Hits 40% harder from behind.", "Appear behind the enemy you're looking at."),
+
+    ROSE_WHIP(God.APHRODITE, 3, -2.3f, 9, "Longer reach.", "Lash out and drag enemies to you."),
+    MIRROR_OF_APHRODITE(God.APHRODITE, 40, "Attackers miss you twice as often.", "For 5 seconds, every hit goes back to whoever threw it."),
+    HEARTPIERCER(God.APHRODITE, 3, -1.9f, 15, "Each hit heals friends near you a little.", "The monster you're looking at falls for you and fights on your side."),
+
+    CADUCEUS(God.HERMES, 3, -1.8f, 14, "Every fourth hit stuns.", "Put enemies in front of you to sleep."),
+    TALARIA(God.HERMES, 60, "Sneak in the air to glide.", "Fly for 10 seconds."),
+    HARPE_OF_HERMES(God.HERMES, 4, -2.1f, 3, "Every hit makes you faster.", "Dash forward, cutting everyone in your way."),
+
+    THYRSUS(God.DIONYSUS, 4, -2.6f, 10, "Enemies you hit get dizzy and slow.", "Poisonous grapes burst where you're looking."),
+    ENDLESS_KYLIX(God.DIONYSUS, 40, "Every enemy you defeat heals and feeds you.", "Drink with your friends. Everyone gets the same surprise blessing."),
+    PANTHER_CLAWS(God.DIONYSUS, 2, -1.6f, 6, "Hits leave wounds that keep hurting.", "Pounce on your prey."),
+
+    HEARTHKEEPER(God.HESTIA, 4, -2.5f, 11, "Sets enemies on fire. Hitting a burning enemy heals you.", "A burst of fire burns enemies and heals friends."),
+    ETERNAL_FLAME(God.HESTIA, 60, "Fire can't hurt you.", "Light a safe circle that monsters can't enter for 12 seconds."),
+    SKILLET(God.HESTIA, 6, -3f, 10, "Sends enemies flying.", "BONK! One huge hit that stuns.");
 
     public final God god;
     public final boolean relic;
@@ -55,7 +87,7 @@ public enum Gift {
 
     public String id() { return name().toLowerCase(Locale.ROOT); }
 
-    public boolean longReach() { return this == DRAKON_SPEAR || this == PALLAS_SPEAR; }
+    public boolean longReach() { return this == DRAKON_SPEAR || this == PALLAS_SPEAR || this == ROSE_WHIP; }
 
     /** The gifts of one god, in the order they're earned. */
     public static List<Gift> of(God god) { return java.util.Arrays.stream(values()).filter(g -> g.god == god).toList(); }

@@ -18,6 +18,30 @@
     "facing=south,god=hephaestus": {
       "model": "godborn:block/patron_banner_hephaestus"
     },
+    "facing=south,god=hera": {
+      "model": "godborn:block/patron_banner_hera"
+    },
+    "facing=south,god=demeter": {
+      "model": "godborn:block/patron_banner_demeter"
+    },
+    "facing=south,god=apollo": {
+      "model": "godborn:block/patron_banner_apollo"
+    },
+    "facing=south,god=artemis": {
+      "model": "godborn:block/patron_banner_artemis"
+    },
+    "facing=south,god=aphrodite": {
+      "model": "godborn:block/patron_banner_aphrodite"
+    },
+    "facing=south,god=hermes": {
+      "model": "godborn:block/patron_banner_hermes"
+    },
+    "facing=south,god=dionysus": {
+      "model": "godborn:block/patron_banner_dionysus"
+    },
+    "facing=south,god=hestia": {
+      "model": "godborn:block/patron_banner_hestia"
+    },
     "facing=west,god=zeus": {
       "model": "godborn:block/patron_banner_zeus",
       "y": 90
@@ -40,6 +64,38 @@
     },
     "facing=west,god=hephaestus": {
       "model": "godborn:block/patron_banner_hephaestus",
+      "y": 90
+    },
+    "facing=west,god=hera": {
+      "model": "godborn:block/patron_banner_hera",
+      "y": 90
+    },
+    "facing=west,god=demeter": {
+      "model": "godborn:block/patron_banner_demeter",
+      "y": 90
+    },
+    "facing=west,god=apollo": {
+      "model": "godborn:block/patron_banner_apollo",
+      "y": 90
+    },
+    "facing=west,god=artemis": {
+      "model": "godborn:block/patron_banner_artemis",
+      "y": 90
+    },
+    "facing=west,god=aphrodite": {
+      "model": "godborn:block/patron_banner_aphrodite",
+      "y": 90
+    },
+    "facing=west,god=hermes": {
+      "model": "godborn:block/patron_banner_hermes",
+      "y": 90
+    },
+    "facing=west,god=dionysus": {
+      "model": "godborn:block/patron_banner_dionysus",
+      "y": 90
+    },
+    "facing=west,god=hestia": {
+      "model": "godborn:block/patron_banner_hestia",
       "y": 90
     },
     "facing=north,god=zeus": {
@@ -66,6 +122,38 @@
       "model": "godborn:block/patron_banner_hephaestus",
       "y": 180
     },
+    "facing=north,god=hera": {
+      "model": "godborn:block/patron_banner_hera",
+      "y": 180
+    },
+    "facing=north,god=demeter": {
+      "model": "godborn:block/patron_banner_demeter",
+      "y": 180
+    },
+    "facing=north,god=apollo": {
+      "model": "godborn:block/patron_banner_apollo",
+      "y": 180
+    },
+    "facing=north,god=artemis": {
+      "model": "godborn:block/patron_banner_artemis",
+      "y": 180
+    },
+    "facing=north,god=aphrodite": {
+      "model": "godborn:block/patron_banner_aphrodite",
+      "y": 180
+    },
+    "facing=north,god=hermes": {
+      "model": "godborn:block/patron_banner_hermes",
+      "y": 180
+    },
+    "facing=north,god=dionysus": {
+      "model": "godborn:block/patron_banner_dionysus",
+      "y": 180
+    },
+    "facing=north,god=hestia": {
+      "model": "godborn:block/patron_banner_hestia",
+      "y": 180
+    },
     "facing=east,god=zeus": {
       "model": "godborn:block/patron_banner_zeus",
       "y": 270
@@ -88,6 +176,38 @@
     },
     "facing=east,god=hephaestus": {
       "model": "godborn:block/patron_banner_hephaestus",
+      "y": 270
+    },
+    "facing=east,god=hera": {
+      "model": "godborn:block/patron_banner_hera",
+      "y": 270
+    },
+    "facing=east,god=demeter": {
+      "model": "godborn:block/patron_banner_demeter",
+      "y": 270
+    },
+    "facing=east,god=apollo": {
+      "model": "godborn:block/patron_banner_apollo",
+      "y": 270
+    },
+    "facing=east,god=artemis": {
+      "model": "godborn:block/patron_banner_artemis",
+      "y": 270
+    },
+    "facing=east,god=aphrodite": {
+      "model": "godborn:block/patron_banner_aphrodite",
+      "y": 270
+    },
+    "facing=east,god=hermes": {
+      "model": "godborn:block/patron_banner_hermes",
+      "y": 270
+    },
+    "facing=east,god=dionysus": {
+      "model": "godborn:block/patron_banner_dionysus",
+      "y": 270
+    },
+    "facing=east,god=hestia": {
+      "model": "godborn:block/patron_banner_hestia",
       "y": 270
     }
   }

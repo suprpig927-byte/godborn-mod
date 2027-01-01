@@ -186,7 +186,7 @@ for n in SHOPS:
     js(f'{A}/models/block/{n}_sign.json', {'parent': 'minecraft:block/block', 'textures': {'front': g + n + '_sign', 'wood': g + 'wood', 'particle': g + 'wood'},
         'elements': [part([0, 0, 0.5], [16, 16, 2], '#wood', '#front')]})
     js(f'{A}/blockstates/{n}_sign.json', {'variants': {f'facing={f}': turned(n + '_sign', f) for f in TURN}})
-GODS = ['zeus', 'poseidon', 'hades', 'ares', 'athena', 'hephaestus']
+GODS = ['zeus', 'poseidon', 'hades', 'ares', 'athena', 'hephaestus', 'hera', 'demeter', 'apollo', 'artemis', 'aphrodite', 'hermes', 'dionysus', 'hestia']
 for n in GODS:
     js(f'{A}/models/block/patron_banner_{n}.json', {'parent': 'minecraft:block/block', 'textures': {'front': g + 'patron_banner_' + n, 'gold': g + 'gold', 'particle': g + 'gold'},
         'elements': [{'from': [1, -12, 1], 'to': [15, 15, 1.5], 'faces': {'south': {'texture': '#front', 'uv': [0, 0, 8, 16]}, 'north': {'texture': '#front', 'uv': [8, 0, 0, 16]}}}, part([-1, 14, 0.5], [17, 15.5, 2], '#gold')]})

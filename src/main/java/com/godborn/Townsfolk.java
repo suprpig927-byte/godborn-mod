@@ -176,7 +176,7 @@ public class Townsfolk extends AbstractVillager {
             boolean family = GodData.of(p).is(god);
             for (MerchantOffer o : offers) {
                 o.resetSpecialPriceDiff();
-                if (family) o.addToSpecialPriceDiff(-Math.max(o.getBaseCostA().getCount() > 1 ? 1 : 0, o.getBaseCostA().getCount() / 4));
+                if (family || GodData.of(p).is(God.APHRODITE)) o.addToSpecialPriceDiff(-Math.max(o.getBaseCostA().getCount() > 1 ? 1 : 0, o.getBaseCostA().getCount() / 4));
             }
             if (family) p.sendOverlayMessage(Component.literal("\"A child of " + god.title + "! For you, a better price.\"").withStyle(ChatFormatting.GOLD));
             setTradingPlayer(p);
