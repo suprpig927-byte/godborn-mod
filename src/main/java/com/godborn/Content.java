@@ -2,12 +2,17 @@ package com.godborn;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.food.FoodProperties;
@@ -15,6 +20,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
@@ -158,6 +164,26 @@ public final class Content {
     public static final DeferredItem<SpawnEggItem> CYCLOPS_EGG = ITEMS.registerItem("cyclops_spawn_egg", SpawnEggItem::new, p -> p.spawns(CYCLOPS.get()));
     public static final DeferredItem<SpawnEggItem> TOWNSFOLK_EGG = ITEMS.registerItem("townsfolk_spawn_egg", SpawnEggItem::new, p -> p.spawns(TOWNSFOLK.get()));
 
+    /** The gods' gifts to their children. They never wear out, and lava can't destroy them. */
+    public static final java.util.Map<Gift, DeferredItem<GiftItem>> GIFTS = new java.util.EnumMap<>(Gift.class);
+    static {
+        for (Gift g : Gift.values()) GIFTS.put(g, ITEMS.registerItem(g.id(), p -> new GiftItem(g, p), p -> {
+            if (g.relic) p.stacksTo(1);
+            else p.sword(ToolMaterial.DIAMOND, g.damage, g.speed).component(DataComponents.UNBREAKABLE, Unit.INSTANCE);
+            if (g.longReach()) p.attributes(reach(g));
+            return p.rarity(Rarity.EPIC).fireResistant().component(DataComponents.LORE, g.lore());
+        }));
+    }
+
+    /** A sword's damage and speed, and a longer arm. */
+    private static ItemAttributeModifiers reach(Gift g) {
+        return ItemAttributeModifiers.builder()
+                .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, g.damage + 3, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, g.speed, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .add(Attributes.ENTITY_INTERACTION_RANGE, new AttributeModifier(Godborn.id("reach"), 1.5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+                .build();
+    }
+
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("godborn", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.godborn"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
@@ -173,6 +199,7 @@ public final class Content {
                 out.accept(CYCLOPS_EYE.get());
                 out.accept(SCORPION_STINGER.get());
                 out.accept(VENOM_BLADE.get());
+                for (DeferredItem<GiftItem> g : GIFTS.values()) out.accept(g.get());
                 out.accept(GIANT_SCORPION_EGG.get());
                 out.accept(SCORPLING_EGG.get());
                 out.accept(MINOTAUR_EGG.get());
