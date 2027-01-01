@@ -23,6 +23,6 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=120) as m:
         elif k == 'burst':     # name, count, entity: quick pictures of a fight, always looking at it
             name, n, who = v.split()
             for i in range(int(n)):
-                m.command(f'execute at Dev facing entity @e[type=godborn:{who},limit=1,sort=nearest] feet positioned ~ ~ ~ run tp Dev ~ ~ ~ facing entity @e[type=godborn:{who},limit=1,sort=nearest] eyes'); time.sleep(.15); sh('import', '-window', 'root', f'shots/{name}_{i:02d}.png')
+                m.command(f'execute at Dev facing entity @e[type=godborn:{who},limit=1,sort=nearest] feet positioned ~ ~ ~ run tp Dev ~ ~ ~ facing entity @e[type=godborn:{who},limit=1,sort=nearest] eyes'); time.sleep(.3); sh('import', '-window', 'root', f'shots/{name}_{i:02d}.png')
         elif k == 'shot': time.sleep(1); sh('import', '-window', 'root', f'shots/{v}.png')
         else: print(c, '=>', m.command(c), flush=True); time.sleep(.4)

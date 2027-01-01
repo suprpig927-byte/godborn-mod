@@ -7,42 +7,16 @@ time set 4000
 weather clear
 gamemode spectator Dev
 key F1
-goto olive_hills
-cam 20 55 95 8 0 10
-shot 01_town
-cam -75 40 40 -5 0 0
-shot 02_town_west
-cam 0 5 50 0 -2 30
-shot 03_road_south
-cam -50 5 0 -30 0 0
-shot 04_road_west
-cam 0 7 24 0 2 4
-shot 05_square_road
-cam 50 6 2 30 0 0
-shot 06_road_east
-goto olive_hills_ruined
-cam 0 7 40 0 0 20
-shot 07_ruin_road
-cam -75 40 40 -5 0 0
-shot 08_ruin_west
-kill @e[type=godborn:cyclops]
-wait 75
-cam 0 7 40 0 0 20
-shot 09_mended
 goto labyrinth
 execute as @e[type=godborn:minotaur,limit=1,sort=nearest] run data merge entity @s {NoAI:1b}
 execute as @e[type=godborn:minotaur,limit=1] at @s run tp Dev ^2 ^1 ^5 facing entity @s eyes
 execute as @e[type=godborn:minotaur,limit=1] at @s run tp @s ~ ~ ~ facing entity Dev
 wait 4
 shot 10_minotaur
-execute as @e[type=godborn:minotaur,limit=1] at @s run tp Dev ^-3 ^1 ^-5 facing entity @s eyes
-wait 1
-shot 11_minotaur_back
-execute as @e[type=godborn:minotaur,limit=1] at @s run tp Dev ^ ^ ^6.5 facing entity @s eyes
-gamemode survival Dev
+cam -6 5 -6 0 1 0
+execute as @e[type=godborn:minotaur,limit=1] at @s run summon iron_golem ~4 ~ ~4 {attributes:[{id:"minecraft:max_health",base:900}],Health:900f}
 data merge entity @e[type=godborn:minotaur,limit=1] {NoAI:0b}
-burst 20_fight 14 minotaur
+burst 20_fight 26 minotaur
 data merge entity @e[type=godborn:minotaur,limit=1] {Health:95f}
-burst 30_rage 22 minotaur
+burst 30_rage 34 minotaur
 data get entity @e[type=godborn:minotaur,limit=1] Health
-data get entity Dev Health
