@@ -3,7 +3,7 @@
     "type": "minecraft:random_spread",
     "salt": 73190264,
     "separation": 20,
-    "spacing": 44,
+    "spacing": 40,
     "exclusion_zone": {
       "chunk_count": 10,
       "other_set": "minecraft:villages"
@@ -16,14 +16,6 @@
     },
     {
       "structure": "godborn:olive_hills_ruined",
-      "weight": 2
-    },
-    {
-      "structure": "godborn:oasis_town",
-      "weight": 3
-    },
-    {
-      "structure": "godborn:oasis_town_ruined",
       "weight": 2
     }
   ]

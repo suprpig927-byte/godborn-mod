@@ -34,7 +34,7 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=240) as m:
         load(o, -64, 96)
         check('people live in Oasis Town', count(f'type=godborn:townsfolk,{near(o, 100)}') >= 12)
         check('the inn has camels', count(f'type=minecraft:camel,{near(o, 100)}') >= 3)
-        check('the lake has water', bool(re.search(r'filled [1-9]', run(f'fill {o[0] + 18} 40 {o[1] + 38} {o[0] + 34} 200 {o[1] + 50} minecraft:gold_block replace minecraft:water'))))
+        check('the lake has water', bool(re.search(r'filled [1-9]', run(f'fill {o[0] + 20} 50 {o[1] + 40} {o[0] + 30} 200 {o[1] + 48} minecraft:gold_block replace minecraft:water'))))
         run('forceload remove all')
     ruins = {n: find(n + '_ruined') for n in ('olive_hills', 'oasis_town')}
     for n, boss in (('olive_hills', 'cyclops'), ('oasis_town', 'giant_scorpion')):
