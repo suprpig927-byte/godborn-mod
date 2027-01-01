@@ -120,26 +120,6 @@ e = symbol(16, (122, 78, 50), egg); [e.putpixel(q, (226, 212, 184, 255)) for q i
 ax = symbol(16, (128, 86, 50), lambda p: p.line([(3, 29), (27, 5)], 4))
 ax.alpha_composite(symbol(16, (206, 176, 104), lambda p: (p.poly([(9, 1), (21, 9), (14, 17), (5, 15), (3, 8)]), p.poly([(31, 23), (23, 11), (15, 18), (17, 27), (24, 29)])))); png('item/labrys', ax)
 
-# ---------------------------------------------------------------- the Minotaur (each box on the model unwraps to a cross shape)
-sk = Image.new('RGBA', (128, 64)); rn = random.Random(7)
-def box(u, v, w, h, dp, c, amt=.07, fade=.18):
-    for x0, y0, ww, hh, k in ((u + dp, v, w, dp, 1.1), (u + dp + w, v, w, dp, .72), (u, v + dp, dp, h, .9), (u + dp, v + dp, w, h, 1), (u + dp + w, v + dp, dp, h, .9), (u + 2 * dp + w, v + dp, w, h, .88)):
-        for x in range(x0, x0 + ww):
-            for y in range(y0, y0 + hh): sk.putpixel((x, y), shade(c, k * (1 - fade * (y - y0) / max(1, hh)) * (1 + rn.uniform(-amt, amt))))
-FUR, DARK, SKIN, BONE, CLOTH = (112, 70, 44), (62, 38, 26), (158, 104, 72), (226, 212, 184), (142, 38, 38)
-box(0, 0, 8, 8, 8, FUR); box(32, 0, 5, 4, 4, (172, 124, 98)); box(50, 0, 4, 2, 2, BONE, .04); box(62, 0, 2, 6, 2, BONE, .04, -.15)
-box(0, 16, 12, 12, 6, SKIN); box(72, 0, 10, 7, 3, DARK, .14); box(0, 34, 12, 6, 6, CLOTH, .05); box(36, 34, 1, 9, 1, DARK)
-box(36, 16, 5, 13, 5, SKIN); box(56, 16, 5, 12, 5, FUR, .1)
-d = ImageDraw.Draw(sk)
-for x in (9, 13): d.rectangle((x, 11, x + 1, 11), fill=(255, 70, 40, 255)); d.line([(x - (x > 9), 10), (x + 1 + (x < 10), 10)], fill=DARK + (255,))
-d.rectangle((9, 8, 14, 9), fill=DARK + (255,))                                   # forelock
-d.point([(37, 5), (39, 5)], fill=(50, 26, 22, 255)); d.line([(37, 7), (39, 7)], fill=G + (255,))      # nostrils and a gold nose ring
-c0 = shade(SKIN, .72); d.line([(12, 22), (12, 32)], fill=c0); d.line([(7, 26), (17, 26)], fill=c0); d.line([(8, 29), (16, 29)], fill=c0); d.line([(7, 23), (10, 24)], fill=shade(SKIN, 1.2)); d.line([(14, 24), (17, 23)], fill=shade(SKIN, 1.2))
-d.line([(0, 40), (35, 40)], fill=G + (255,)); d.line([(0, 45), (35, 45)], fill=shade(G, .8))                  # kilt trim
-d.rectangle((36, 30, 55, 32), fill=shade(G, .85)); d.line([(36, 31), (55, 31)], fill=shade(G, 1.1))           # bracers
-d.rectangle((56, 30, 75, 32), fill=(38, 30, 30, 255))                                                        # hooves
-png('entity/minotaur', sk)
-
 # ---------------------------------------------------------------- the finished art replaces the simple drawings above
 def symbol_png(name, im): png('item/' + name, im)
 ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art')
@@ -180,7 +160,7 @@ def stairs(n, tex):
 def slab(n, full):
     for suf in ('', '_top'): js(f'{A}/models/block/{n}{suf}.json', {'parent': 'minecraft:block/slab' + suf, 'textures': {k: g + full for k in ('bottom', 'top', 'side')}})
     js(f'{A}/blockstates/{n}.json', {'variants': {'type=bottom': {'model': g + n}, 'type=top': {'model': g + n + '_top'}, 'type=double': {'model': g + full}}})
-stairs('marble_stairs', 'marble'); stairs('roof_tile_stairs', 'roof_tiles'); slab('marble_slab', 'marble'); slab('roof_tile_slab', 'roof_tiles')
+stairs('marble_stairs', 'marble'); stairs('roof_tile_stairs', 'roof_tiles'); slab('marble_slab', 'marble'); slab('roof_tile_slab', 'roof_tiles'); slab('paving_slab', 'paving')
 for suf in ('', '_horizontal'): js(f'{A}/models/block/marble_pillar{suf}.json', {'parent': 'minecraft:block/cube_column' + suf, 'textures': {'end': g + 'marble_pillar_top', 'side': g + 'marble_pillar_side'}})
 js(f'{A}/blockstates/marble_pillar.json', {'variants': {'axis=y': {'model': g + 'marble_pillar'}, 'axis=z': {'model': g + 'marble_pillar_horizontal', 'x': 90}, 'axis=x': {'model': g + 'marble_pillar_horizontal', 'x': 90, 'y': 90}}})
 def el(a, b, side, uv, top='#top'):
@@ -214,7 +194,7 @@ js(f'{A}/models/block/notice_board.json', {'parent': 'minecraft:block/block', 't
 js(f'{A}/blockstates/notice_board.json', {'variants': {f'facing={f}': turned('notice_board', f) for f in TURN}})
 TOWN = [n + '_sign' for n in SHOPS] + ['patron_banner', 'patron_statue', 'notice_board']
 FOOD = ['olives', 'olive_oil', 'wine', 'baklava', 'heros_loaf']
-blocks = ['altar', 'marble', 'marble_bricks', 'marble_pillar', 'marble_stairs', 'marble_slab', 'roof_tiles', 'roof_tile_stairs', 'roof_tile_slab'] + PLAIN + TOWN
+blocks = ['altar', 'marble', 'marble_bricks', 'marble_pillar', 'marble_stairs', 'marble_slab', 'roof_tiles', 'roof_tile_stairs', 'roof_tile_slab', 'paving_slab'] + PLAIN + TOWN
 for n in blocks: js(f'{A}/items/{n}.json', {'model': {'type': 'minecraft:model', 'model': g + n + ('_athena' if n.startswith('patron') else '')}})
 ITEMS = ['bull_idol', 'minotaur_horn', 'minotaur_spawn_egg', 'labrys', 'cyclops_eye', 'cyclops_spawn_egg', 'townsfolk_spawn_egg'] + FOOD
 for n in ITEMS:
@@ -235,8 +215,8 @@ shaped('marble_bricks', ['##', '##'], {'#': gb + 'marble'}, 4)
 shaped('marble_pillar', ['#', '#'], {'#': gb + 'marble'}, 2)
 shaped('roof_tiles', ['TTT', 'TBT', 'TTT'], {'T': it + 'terracotta', 'B': it + 'brick'}, 8)
 for n, m in (('marble_stairs', 'marble'), ('roof_tile_stairs', 'roof_tiles')): shaped(n, ['#  ', '## ', '###'], {'#': gb + m}, 4)
-for n, m in (('marble_slab', 'marble'), ('roof_tile_slab', 'roof_tiles')): shaped(n, ['###'], {'#': gb + m}, 6)
-for n, m, c in (('marble_bricks', 'marble', 1), ('marble_pillar', 'marble', 1), ('marble_stairs', 'marble', 1), ('marble_slab', 'marble', 2), ('roof_tile_stairs', 'roof_tiles', 1), ('roof_tile_slab', 'roof_tiles', 2)):
+for n, m in (('marble_slab', 'marble'), ('roof_tile_slab', 'roof_tiles'), ('paving_slab', 'paving')): shaped(n, ['###'], {'#': gb + m}, 6)
+for n, m, c in (('marble_bricks', 'marble', 1), ('marble_pillar', 'marble', 1), ('marble_stairs', 'marble', 1), ('marble_slab', 'marble', 2), ('roof_tile_stairs', 'roof_tiles', 1), ('roof_tile_slab', 'roof_tiles', 2), ('paving_slab', 'paving', 2)):
     js(f'{D}/recipe/{n}_stonecutting.json', {'type': it + 'stonecutting', 'ingredient': gb + m, 'result': {'count': c, 'id': gb + n}})
 shaped('altar', ['GFG', ' Q ', 'QQQ'], {'G': it + 'gold_ingot', 'F': it + 'flint_and_steel', 'Q': [gb + 'marble', gb + 'marble_bricks', it + 'quartz_block']}, 1, 'misc')
 shaped('bull_idol', ['B B', 'GLG', ' G '], {'B': it + 'bone', 'G': it + 'gold_ingot', 'L': it + 'leather'}, 1, 'misc')
@@ -253,7 +233,7 @@ js(f'{D}/loot_table/chests/labyrinth.json', {'type': it + 'chest', 'pools': [{'r
     item(it + 'gold_ingot', 20, 2, 6), item(it + 'bread', 15, 2, 5), item(it + 'honey_bottle', 10, 1, 3), item(it + 'arrow', 15, 6, 16), item(it + 'golden_apple', 8), item(it + 'diamond', 6, 1, 3),
     item(it + 'emerald', 10, 2, 5), item(it + 'bone', 12, 2, 6), item(it + 'book', 8, 1, 3), item(gb + 'bull_idol', 5)]}]})
 js(f'{MC}/tags/block/mineable/pickaxe.json', {'values': [gb + n for n in blocks if n not in TOWN or n == 'patron_statue']}); js(f'{MC}/tags/block/mineable/axe.json', {'values': [gb + n for n in TOWN if n != 'patron_statue']})
-js(f'{MC}/tags/block/stairs.json', {'values': [gb + 'marble_stairs', gb + 'roof_tile_stairs']}); js(f'{MC}/tags/block/slabs.json', {'values': [gb + 'marble_slab', gb + 'roof_tile_slab']})
+js(f'{MC}/tags/block/stairs.json', {'values': [gb + 'marble_stairs', gb + 'roof_tile_stairs']}); js(f'{MC}/tags/block/slabs.json', {'values': [gb + 'marble_slab', gb + 'roof_tile_slab', gb + 'paving_slab']})
 js(f'{MC}/tags/item/axes.json', {'values': [gb + 'labrys']})
 js(f'{D}/worldgen/structure/labyrinth.json', {'type': gb + 'labyrinth', 'biomes': '#minecraft:is_overworld', 'spawn_overrides': {'monster': {'bounding_box': 'piece', 'spawns': []}}, 'step': 'surface_structures', 'terrain_adaptation': 'beard_thin'})
 js(f'{D}/worldgen/structure_set/labyrinths.json', {'placement': {'type': it + 'random_spread', 'salt': 49120773, 'separation': 12, 'spacing': 32}, 'structures': [{'structure': gb + 'labyrinth', 'weight': 1}]})

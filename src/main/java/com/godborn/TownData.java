@@ -3,6 +3,7 @@ package com.godborn;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -28,6 +30,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 /** Remembers which ruined towns have been saved, and rebuilds them one building at a time. */
 public final class TownData extends SavedData {
     private static final int TICKS_PER_BUILDING = 100;
+    /** A job with this name mends a stretch of road, described by its "people" text. */
+    private static final String ROAD = "road";
 
     private record Job(BlockPos at, String building, String people, String god) {
         static final Codec<Job> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -108,6 +112,7 @@ public final class TownData extends SavedData {
         List<Job> jobs = new ArrayList<>();
         for (StructurePiece piece : start.getPieces()) {
             if (piece instanceof Town.Building b) jobs.add(new Job(b.templatePosition(), b.id(), b.info.people(), b.info.god().id()));
+            else if (piece instanceof Town.Road r && r.tops().length > 0) jobs.add(new Job(new BlockPos(r.box().minX(), r.box().minY(), r.box().minZ()), ROAD, writeRoad(r), ""));
         }
         jobs.sort(Comparator.comparingDouble(j -> j.at.distSqr(center)));
         data.saved.add(center);
@@ -121,17 +126,20 @@ public final class TownData extends SavedData {
     }
 
     static void tick(ServerLevel level) {
-        if (level.getGameTime() % TICKS_PER_BUILDING != 0) return;
+        long time = level.getGameTime();
+        if (time % 20 != 0) return;
+        boolean roads = time % TICKS_PER_BUILDING != 0;                 // roads go quicker, in between the buildings
         TownData data = of(level);
         for (Site site : List.copyOf(data.sites)) {
             // Only where somebody is around to see it.
             Job next = null;
-            for (Job j : site.left) if (ready(level, j)) {
+            for (Job j : site.left) if (j.building.equals(ROAD) == roads && ready(level, j)) {
                 next = j;
                 break;
             }
             if (next != null) {
-                build(level, site.center, next);
+                if (roads) mendRoad(level, next);
+                else build(level, site.center, next);
                 site.left.remove(next);
                 data.setDirty();
             }
@@ -144,7 +152,23 @@ public final class TownData extends SavedData {
         }
     }
 
+    private static String writeRoad(Town.Road r) {
+        StringBuilder b = new StringBuilder().append(r.alongX() ? 1 : 0).append(' ').append(r.box().maxX()).append(' ').append(r.box().maxZ());
+        for (int top : r.tops()) b.append(' ').append(top);
+        return b.toString();
+    }
+
+    private static void mendRoad(ServerLevel level, Job j) {
+        int[] n = Arrays.stream(j.people.split(" ")).mapToInt(Integer::parseInt).toArray();
+        BoundingBox box = new BoundingBox(j.at.getX(), j.at.getY(), j.at.getZ(), n[1], j.at.getY(), n[2]);
+        int[] tops = Arrays.copyOfRange(n, 3, n.length);
+        Town.Road.mend(level, box, n[0] == 1, tops);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, (box.minX() + box.maxX()) / 2.0, tops[0] / 2.0 + 1.5, (box.minZ() + box.maxZ()) / 2.0, 12, 2, 0.3, 2, 0);
+        level.playSound(null, new BlockPos(box.minX(), tops[0] / 2, box.minZ()), SoundEvents.STONE_PLACE, SoundSource.BLOCKS, 0.8f, 1f);
+    }
+
     private static boolean ready(ServerLevel level, Job j) {
+        if (j.building.equals(ROAD)) return level.isLoaded(j.at) && level.isLoaded(j.at.offset(6, 0, 6));
         Vec3i size = level.getStructureTemplateManager().getOrEmpty(Identifier.parse(j.building)).getSize();
         return level.isLoaded(j.at) && level.isLoaded(j.at.offset(size.getX(), 0, 0)) && level.isLoaded(j.at.offset(0, 0, size.getZ()))
                 && level.isLoaded(j.at.offset(size.getX(), 0, size.getZ()));

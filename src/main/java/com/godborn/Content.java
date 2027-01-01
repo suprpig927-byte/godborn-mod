@@ -77,6 +77,7 @@ public final class Content {
     public static final DeferredBlock<Block> SCORCHED_PLASTER = stone("scorched_plaster", MapColor.TERRACOTTA_GRAY);
     public static final DeferredBlock<Block> FIELDSTONE = stone("fieldstone", MapColor.SAND);
     public static final DeferredBlock<Block> PAVING = stone("paving", MapColor.SAND);
+    public static final DeferredBlock<SlabBlock> PAVING_SLAB = slab("paving_slab", MapColor.SAND);
     public static final DeferredBlock<Block> FRIEZE = stone("frieze", MapColor.QUARTZ);
 
     public static final List<String> SHOPS = List.of("bakery", "olive_press", "winery", "mill", "beekeeper", "stable");
@@ -102,7 +103,7 @@ public final class Content {
     // ------------------------------------------------------------------ creatures
 
     public static final DeferredHolder<EntityType<?>, EntityType<Minotaur>> MINOTAUR = ENTITIES.registerEntityType("minotaur", Minotaur::new,
-            MobCategory.MONSTER, b -> b.sized(0.8f, 2.05f).eyeHeight(1.75f).clientTrackingRange(10));
+            MobCategory.MONSTER, b -> b.sized(0.85f, 2.1f).eyeHeight(1.85f).clientTrackingRange(10));
 
     public static final DeferredHolder<EntityType<?>, EntityType<Cyclops>> CYCLOPS = ENTITIES.registerEntityType("cyclops", Cyclops::new,
             MobCategory.MONSTER, b -> b.sized(0.8f, 2.05f).eyeHeight(1.78f).clientTrackingRange(12));
