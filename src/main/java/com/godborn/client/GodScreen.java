@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Choose your godly parent, or leave it to the Fates. */
 public class GodScreen extends Screen {
-    private static final int W = 400, H = 226, CARD = 58, GAP = 5;
+    private static final int W = 412, H = 230, CARD = 62, GAP = 5;
     private static final String FATE = "random";
 
     private String picked = "";

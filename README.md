@@ -15,7 +15,7 @@ You're a demigod. Discover your godly parent, earn their favor, grow stronger an
 - **Choose a parent** when the menu opens, or let the Fates pick at random. The choice is permanent.
 - **Earn favor** by slaying monsters, or by right-clicking an Altar of the Gods with an offering. Each god has favorites. Every level gives a skill point.
 - **Villages** in newly explored land are built in plaster and stone with marble columns and orange tiled roofs.
-- **Olive Hills** is the first full Greek town: a temple, a market square, huge wheat fields and shops with their own trades (`/locate structure godborn:olive_hills`). Look for it in plains, meadows and forests.
+- **Olive Hills** is the first full Greek town: a temple, a market square, huge wheat fields and shops with their own trades (`/locate structure godborn:olive_hills`). Look for it in plains and meadows.
 - **Patron gods:** every town follows a god, shown on its banners and statue. In your own parent's town, prices are lower and offerings count double.
 - **Monster hunts:** right-click the notice board in the square, follow the directions, kill the beast, then return to any notice board to be paid. Friends nearby on the same hunt share the kill.
 - **Burned Olive Hills** is the same town in ruins (`/locate structure godborn:olive_hills_ruined`), with a Cyclops living in the fields. Kill it and the town rebuilds itself one building at a time while you're near.

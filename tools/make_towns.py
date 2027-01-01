@@ -43,8 +43,8 @@ class Build:
             blocks.append(e)
         palette = []
         for st in pal:
-            n, _, p = st.partition('['); e = {'Name': n}
-            if p: e['Properties'] = dict(q.split('=') for q in p.rstrip(']').split(','))
+            n, _, p = st.partition('['); e = {'id': n}
+            if p: e['properties'] = dict(q.split('=') for q in p.rstrip(']').split(','))
             palette.append(e)
         root = {'DataVersion': DATA_VERSION, 'size': [s.w, max(y for _, y, _ in s.b) + 1, s.d], 'palette': palette, 'blocks': blocks, 'entities': []}
         p = f'{ROOT}/structure/olive_hills/{s.name}.nbt'; os.makedirs(os.path.dirname(p), exist_ok=True)
