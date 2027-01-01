@@ -189,9 +189,9 @@ def both_hands(third, first):
         out[name + '_righthand'] = {'rotation': rot, 'translation': move, 'scale': [size] * 3}
         out[name + '_lefthand'] = {'rotation': [rot[0], -rot[1], -rot[2]], 'translation': move, 'scale': [size] * 3}
     return out
-HOLD = both_hands(([0, -90, 10], [0, 4, .5], .85), ([0, -90, -20], [1.13, 3.2, 1.13], .68))
-SMALL = both_hands(([0, 0, 0], [0, 4, 1], .5), ([0, -20, 0], [1.13, 3.2, 1.13], .5))
-SHIELD = both_hands(([0, 0, 0], [0, 3, 2.5], .9), ([0, -12, 6], [0, 2, 1], .62))
+HOLD = both_hands(([0, -90, 10], [0, 4, .5], .85), ([0, -90, -20], [1.8, 1.9, 0], .44))
+SMALL = both_hands(([0, 0, 0], [0, 4, 1], .5), ([0, -20, 0], [1.6, 2.6, 0], .34))
+SHIELD = both_hands(([0, 180, 0], [0, 3, -2], .9), ([0, -12, 6], [1, 1.6, 0], .42))
 
 def model(name):
     parts = GIFTS[name][0]().parts; els = []
@@ -201,7 +201,7 @@ def model(name):
             w, h = min(16, max(.5, w)), min(16, max(.5, h)); u, v = r.randint(0, int(16 - w)), r.randint(0, int(16 - h)); f[side] = {'uv': [u, v, round(u + w, 2), round(v + h, 2)], 'texture': '#' + mat}
         e = {'from': [round(x0 + 8, 3), round(y0, 3), round(z0 + 8, 3)], 'to': [round(x1 + 8, 3), round(y1, 3), round(z1 + 8, 3)], 'faces': f}
         if rz % 360: e['rotation'] = {'origin': [round(at[0] + 8, 3), round(at[1], 3), 8], 'axis': 'z', 'angle': round((rz + 180) % 360 - 180, 2)}
-        if MATS[mat][2]: e['light_emission'] = 15; e['shade'] = False
+        if MATS[mat][2]: e['light_emission'] = 15; e['shade_direction_override'] = 'up'
         assert min(e['from']) >= -17 and max(e['to']) <= 33, (name, n, e['from'], e['to'])
         e['from'] = [max(-16, v) for v in e['from']]; e['to'] = [min(32, v) for v in e['to']]        # the most the game allows
         els.append(e)

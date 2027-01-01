@@ -494,7 +494,7 @@
     "angle": 25.91
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -573,7 +573,7 @@
     "angle": -83.16
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -652,7 +652,7 @@
     "angle": 30.38
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -731,7 +731,7 @@
     "angle": -84.29
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -810,7 +810,7 @@
     "angle": 28.44
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -1890,7 +1890,7 @@
     "angle": 42.44
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -1969,7 +1969,7 @@
     "angle": -30.96
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2048,7 +2048,7 @@
     "angle": 32.15
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2127,7 +2127,7 @@
     "angle": -42.44
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2206,7 +2206,7 @@
     "angle": 30.96
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2285,7 +2285,7 @@
     "angle": -32.15
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2364,7 +2364,7 @@
     "angle": -132.71
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2443,7 +2443,7 @@
     "angle": 101.89
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2522,7 +2522,7 @@
     "angle": -144.46
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   }
  ],
  "display": {
@@ -2567,14 +2567,14 @@
     -20
    ],
    "translation": [
-    1.13,
-    3.2,
-    1.13
+    1.8,
+    1.9,
+    0
    ],
    "scale": [
-    0.68,
-    0.68,
-    0.68
+    0.44,
+    0.44,
+    0.44
    ]
   },
   "firstperson_lefthand": {
@@ -2584,14 +2584,14 @@
     20
    ],
    "translation": [
-    1.13,
-    3.2,
-    1.13
+    1.8,
+    1.9,
+    0
    ],
    "scale": [
-    0.68,
-    0.68,
-    0.68
+    0.44,
+    0.44,
+    0.44
    ]
   }
  }

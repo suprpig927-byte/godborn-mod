@@ -1779,7 +1779,7 @@
     "angle": 20
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   }
  ],
  "display": {
@@ -1824,14 +1824,14 @@
     0
    ],
    "translation": [
-    1.13,
-    3.2,
-    1.13
+    1.6,
+    2.6,
+    0
    ],
    "scale": [
-    0.5,
-    0.5,
-    0.5
+    0.34,
+    0.34,
+    0.34
    ]
   },
   "firstperson_lefthand": {
@@ -1841,14 +1841,14 @@
     0
    ],
    "translation": [
-    1.13,
-    3.2,
-    1.13
+    1.6,
+    2.6,
+    0
    ],
    "scale": [
-    0.5,
-    0.5,
-    0.5
+    0.34,
+    0.34,
+    0.34
    ]
   }
  }

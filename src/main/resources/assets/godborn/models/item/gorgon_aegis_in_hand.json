@@ -1984,7 +1984,7 @@
     }
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2208,7 +2208,7 @@
     }
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -4263,13 +4263,13 @@
   "thirdperson_righthand": {
    "rotation": [
     0,
-    0,
+    180,
     0
    ],
    "translation": [
     0,
     3,
-    2.5
+    -2
    ],
    "scale": [
     0.9,
@@ -4280,13 +4280,13 @@
   "thirdperson_lefthand": {
    "rotation": [
     0,
-    0,
+    -180,
     0
    ],
    "translation": [
     0,
     3,
-    2.5
+    -2
    ],
    "scale": [
     0.9,
@@ -4301,14 +4301,14 @@
     6
    ],
    "translation": [
-    0,
-    2,
-    1
+    1,
+    1.6,
+    0
    ],
    "scale": [
-    0.62,
-    0.62,
-    0.62
+    0.42,
+    0.42,
+    0.42
    ]
   },
   "firstperson_lefthand": {
@@ -4318,14 +4318,14 @@
     -6
    ],
    "translation": [
-    0,
-    2,
-    1
+    1,
+    1.6,
+    0
    ],
    "scale": [
-    0.62,
-    0.62,
-    0.62
+    0.42,
+    0.42,
+    0.42
    ]
   }
  }
