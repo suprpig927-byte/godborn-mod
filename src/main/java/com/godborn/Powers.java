@@ -94,6 +94,10 @@ public final class Powers {
             case ZEUS -> level.isRaining() && sky ? 1.25f : sky ? 1f : 0.7f;
             case POSEIDON -> wet ? 1.25f : nether || level.getBiome(head).value().getBaseTemperature() >= 1.5f ? 0.7f : 1f;
             case HADES -> nether || level.isDarkOutside() ? 1.25f : sky && level.isBrightOutside() ? 0.7f : 1f;
+            case DEMETER -> nether || level.getBiome(head).value().getBaseTemperature() < 0.2f ? 0.7f : 1f;
+            case APOLLO -> level.isDarkOutside() ? 0.7f : sky && level.isBrightOutside() ? 1.25f : 1f;
+            case DIONYSUS -> p.getFoodData().getFoodLevel() >= 20 ? 1.25f : p.getFoodData().getFoodLevel() < 10 ? 0.7f : 1f;
+            case HESTIA -> Magic.byHearth(p) ? 1.25f : level.isRainingAt(head) ? 0.7f : 1f;
             default -> 1f;
         };
     }
@@ -206,9 +210,12 @@ public final class Powers {
                 particles(m, ParticleTypes.LAVA, 20, 0.6, 0.1);
                 sound(p, SoundEvents.ANVIL_USE, 0.8f, 0.8f);
             }
+            default -> { return Magic.cast(p, a, power); }
         }
         return true;
     }
+
+    static void softLand(ServerPlayer p, int ticks) { SOFT_LANDING.put(p.getUUID(), p.level().getGameTime() + ticks); }
 
     /** Runs every tick for a player with a god. */
     static void tick(ServerPlayer p) {
@@ -284,7 +291,7 @@ public final class Powers {
     }
 
     /** The farthest free spot in the direction you're looking, or null. */
-    private static Vec3 landing(ServerPlayer p, double range) {
+    static Vec3 landing(ServerPlayer p, double range) {
         double far = look(p, range).getLocation().distanceTo(p.getEyePosition());
         for (double d = far; d >= 2; d -= 0.5) {
             Vec3 eye = p.getEyePosition().add(p.getLookAngle().scale(d));
@@ -296,7 +303,7 @@ public final class Powers {
         return null;
     }
 
-    private static Vec3 beside(ServerPlayer p, int side) {
+    static Vec3 beside(ServerPlayer p, int side) {
         double yaw = Math.toRadians(p.getYRot());
         Vec3 at = p.position().add(Math.cos(yaw) * 2 * side, 0, Math.sin(yaw) * 2 * side);
         return p.level().noCollision(p, p.getBoundingBox().move(at.subtract(p.position()))) ? at : p.position();

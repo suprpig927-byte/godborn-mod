@@ -51,6 +51,14 @@ public class AltarBlock extends Block {
             case ARES -> Map.of(Items.IRON_SWORD, 15, Items.SHIELD, 10, Items.GUNPOWDER, 4);
             case ATHENA -> Map.of(Items.BOOK, 6, Items.FEATHER, 3, Items.WRITABLE_BOOK, 9);
             case HEPHAESTUS -> Map.of(Items.IRON_INGOT, 5, Items.COAL, 2, Items.BLAZE_ROD, 10, Items.LAVA_BUCKET, 12);
+            case HERA -> Map.of(Items.FEATHER, 3, Items.GOLDEN_CARROT, 12, Items.AMETHYST_SHARD, 5);
+            case DEMETER -> Map.of(Items.WHEAT, 2, Items.CARROT, 2, Items.PUMPKIN, 5, Items.HAY_BLOCK, 18);
+            case APOLLO -> Map.of(Items.ARROW, 1, Items.SUNFLOWER, 6, Items.GLOWSTONE_DUST, 4, Items.NOTE_BLOCK, 10);
+            case ARTEMIS -> Map.of(Items.LEATHER, 4, Items.RABBIT_HIDE, 4, Items.BOW, 12);
+            case APHRODITE -> Map.of(Items.POPPY, 3, Items.ROSE_BUSH, 6, Items.PEONY, 6, Items.PINK_PETALS, 3);
+            case HERMES -> Map.of(Items.SUGAR, 2, Items.RABBIT_FOOT, 15, Items.ENDER_PEARL, 12, Items.PAPER, 2);
+            case DIONYSUS -> Map.of(Content.WINE.get(), 12, Items.SWEET_BERRIES, 2, Items.GLOW_BERRIES, 3, Content.OLIVES.get(), 3);
+            case HESTIA -> Map.of(Items.CAMPFIRE, 10, Items.BAKED_POTATO, 3, Items.COOKIE, 2, Items.PUMPKIN_PIE, 10);
         };
     }
 
@@ -107,6 +115,14 @@ public class AltarBlock extends Block {
             case ARES -> "swords, shields and gunpowder";
             case ATHENA -> "books, quills and feathers";
             case HEPHAESTUS -> "iron, coal, blaze rods and lava";
+            case HERA -> "feathers, amethyst and golden carrots";
+            case DEMETER -> "wheat, carrots, pumpkins and hay bales";
+            case APOLLO -> "arrows, sunflowers, glowstone and note blocks";
+            case ARTEMIS -> "leather, rabbit hides and bows";
+            case APHRODITE -> "poppies, roses, peonies and pink petals";
+            case HERMES -> "sugar, paper, ender pearls and rabbit's feet";
+            case DIONYSUS -> "wine, olives and berries";
+            case HESTIA -> "campfires, baked potatoes, cookies and pies";
         };
     }
 

@@ -99,9 +99,9 @@ public final class Progress {
         var mult = AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
         stat(p, Attributes.ATTACK_DAMAGE, d.rank(Skill.MIGHT), add);
         stat(p, Attributes.ATTACK_SPEED, 0.06 * d.rank(Skill.FURY), mult);
-        stat(p, Attributes.MAX_HEALTH, 2 * d.rank(Skill.VITALITY), add);
+        stat(p, Attributes.MAX_HEALTH, 2 * d.rank(Skill.VITALITY) - (d.is(God.HERMES) ? 4 : 0), add);
         stat(p, Attributes.ARMOR, d.rank(Skill.BRONZE_SKIN), add);
-        stat(p, Attributes.MOVEMENT_SPEED, 0.04 * d.rank(Skill.SWIFTNESS) - (d.is(God.HEPHAESTUS) ? 0.08 : 0), mult);
+        stat(p, Attributes.MOVEMENT_SPEED, 0.04 * d.rank(Skill.SWIFTNESS) - (d.is(God.HEPHAESTUS) ? 0.08 : d.is(God.HERMES) ? -0.12 : 0), mult);
         stat(p, Attributes.JUMP_STRENGTH, 0.1 * d.rank(Skill.WINGED_SANDALS), mult);
         if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
     }

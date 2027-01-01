@@ -44,6 +44,7 @@ public final class Events {
             if (!(e.getLevel() instanceof ServerLevel level)) return;
             Allies.tick(level);
             TownData.tick(level);
+            Magic.tick(level);
         });
         bus.addListener(Allies::onDamage);
         bus.addListener(Events::onDamage);
@@ -53,8 +54,10 @@ public final class Events {
         bus.addListener(Events::onDeath);
         bus.addListener(Allies::onTarget);
         bus.addListener(Gifts::onTarget);
+        bus.addListener(Magic::onTarget);
+        bus.addListener(Magic::onEat);
         bus.addListener(Allies::onJoin);
-        bus.addListener((ServerStoppingEvent e) -> { Allies.clear(); Gifts.clear(); });
+        bus.addListener((ServerStoppingEvent e) -> { Allies.clear(); Gifts.clear(); Magic.clear(); });
         bus.addListener(GreekVillages::onServerStart);
         bus.addListener(GodbornCommand::register);
     }
@@ -70,6 +73,7 @@ public final class Events {
         if (god == null) return;
         Powers.tick(p);
         Gifts.tick(p, d);
+        Magic.tick(p, d);
         if (p.tickCount % 20 == 0) {
             Level level = p.level();
             switch (god) {
@@ -105,7 +109,9 @@ public final class Events {
         if (source.getEntity() instanceof ServerPlayer attacker && attacker != victim) {
             GodData d = GodData.of(attacker);
             if (!Powers.powerDamage) {
-                if (d.is(God.ATHENA)) amount *= 0.9f;
+                if (d.is(God.ATHENA) || d.is(God.APHRODITE) || d.is(God.HERA) && Gifts.friends(attacker, 16).size() < 2) amount *= 0.9f;
+                if (d.is(God.APOLLO) && source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow) amount *= 1.25f;
+                if (d.is(God.ARTEMIS) && victim.getHealth() >= victim.getMaxHealth()) amount *= 1.4f;
                 if (d.is(God.ARES)) amount *= 1f + 0.4f * (1f - attacker.getHealth() / attacker.getMaxHealth());
             }
             amount = Gifts.strike(attacker, victim, amount);
@@ -125,6 +131,12 @@ public final class Events {
                 e.setCanceled(true);
                 return;
             }
+            if (Magic.spared(p, d, source, amount)) {
+                e.setCanceled(true);
+                return;
+            }
+            if (d.is(God.ARTEMIS) && source.getDirectEntity() != null && source.getDirectEntity() == source.getEntity()) amount *= 1.1f;
+            if (Magic.nearHera(p)) amount *= 0.9f;
             if (d.is(God.ATHENA)) {
                 amount *= Gifts.held(p) == Gift.GORGON_AEGIS ? 0.7f : 0.88f;
                 if (d.buffUntil() > p.level().getGameTime()) {
@@ -145,7 +157,7 @@ public final class Events {
     private static void onFall(LivingFallEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
         if (Powers.softLanding(p) || Gifts.held(p) == Gift.WARBRINGER && GodData.of(p).is(God.ARES) || Gifts.relic(p, Gift.STORM_FEATHER)) e.setDamageMultiplier(0f);
-        else e.setDamageMultiplier(e.getDamageMultiplier() * (1f - 0.25f * GodData.of(p).rank(Skill.WINGED_SANDALS)));
+        else e.setDamageMultiplier(e.getDamageMultiplier() * (1f - 0.25f * GodData.of(p).rank(Skill.WINGED_SANDALS)) * (GodData.of(p).is(God.HERMES) ? 0.5f : 1f));
     }
 
     private static void onDeath(LivingDeathEvent e) {
@@ -157,6 +169,10 @@ public final class Events {
             return;
         }
         ServerPlayer killer = e.getSource().getEntity() instanceof ServerPlayer p ? p : Allies.ownerOf(e.getSource().getEntity());
+        if (killer != null && Powers.hostile(dead) && Gifts.relic(killer, Gift.ENDLESS_KYLIX)) {
+            killer.heal(2);
+            killer.getFoodData().eat(2, 0.5f);
+        }
         if (killer != null && Powers.hostile(dead)) Progress.addFavor(killer, Math.max(4, Math.round(dead.getMaxHealth() / 4)));
     }
 }
