@@ -137,9 +137,9 @@ public class Minotaur extends Monster {
             lastPose[i] = pose[i];
             pose[i] = Mth.approach(pose[i], i == now.ordinal() ? 1 : 0, speed);
         }
-        if (now == Move.NONE && enraged() && tickCount % 12 < 3) {       // steaming from the nose
+        if (now == Move.NONE && enraged() && tickCount % 8 == 0) {       // steaming from the nose
             Vec3 nose = getEyePosition().add(Vec3.directionFromRotation(getXRot(), getYHeadRot()).scale(1.5)).add(0, -0.3, 0);
-            level().addParticle(ParticleTypes.CLOUD, nose.x, nose.y, nose.z, 0, -0.03, 0);
+            level().addParticle(ParticleTypes.WHITE_SMOKE, nose.x, nose.y, nose.z, 0, -0.03, 0);
         }
     }
 
