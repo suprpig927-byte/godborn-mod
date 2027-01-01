@@ -56,20 +56,11 @@ jobs:
           ./gradlew runServer > server.log 2>&1 &
           for i in $(seq 1 120); do grep -q "Done (" server.log && break; sleep 4; done
           grep -q "Done (" server.log || { tail -80 server.log; echo "::error::The server didn't start"; exit 1; }
-          python3 - <<'PY' | tee rcon.log
-          import time
-          from mcrcon import MCRcon
-          with MCRcon("127.0.0.1", "test", port=25575, timeout=120) as m:
-              for c in ["forceload add 0 0 63 63", "place structure godborn:labyrinth 24 80 24", "locate structure godborn:labyrinth",
-                        "locate structure #minecraft:village", "summon godborn:minotaur 8 150 8",
-                        "execute if entity @e[type=godborn:minotaur]", "forceload add 1000 1000 1127 1127", "place structure godborn:olive_hills 1040 90 1040", "execute if entity @e[type=godborn:townsfolk]",
-                        "forceload add 2000 2000 2127 2127", "place structure godborn:olive_hills_ruined 2040 90 2040", "execute if entity @e[type=godborn:cyclops]", "locate structure godborn:olive_hills", "setblock 8 149 8 godborn:altar", "loot spawn 8 150 8 loot godborn:chests/labyrinth"]:
-                  print(c, "=>", m.command(c), flush=True); time.sleep(3)
-          PY
+          code=0; set -o pipefail; python3 tools/server_test.py 2>&1 | tee rcon.log || code=1
           sleep 10; pkill -f net.neoforged || true
           grep -E "Godborn:|godborn" server.log | head -40
           if grep -E "Couldn't parse|Failed to (load|parse)|Exception|Errors in registry" server.log | grep -i godborn; then echo "::error::The mod logged errors, see above"; exit 1; fi
-          [ "$(grep -c "Test passed" rcon.log)" -ge 3 ] || { echo "::error::A creature didn't spawn (Minotaur, townsfolk or Cyclops), see the log above"; exit 1; }
+          [ "$code" = 0 ] || { echo "::error::$(tail -1 rcon.log)"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -78,3 +69,9 @@ jobs:
           path: |
             *.log
             run/crash-reports
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-world
+          path: run/world
+          retention-days: 3
