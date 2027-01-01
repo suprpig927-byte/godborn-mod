@@ -23,6 +23,8 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=120) as m:
         elif k == 'burst':     # name, count, entity: quick pictures of a fight, always looking at it
             name, n, who = v.split()
             for i in range(int(n)):
-                b = f'@e[type=godborn:{who},limit=1,sort=nearest]'; m.command(f'execute as {b} at @s rotated ~ 0 run tp Dev ^{"-" if i % 2 else ""}4.5 ^0.6 ^4.5 facing entity @s eyes'); time.sleep(.3); sh('import', '-window', 'root', f'shots/{name}_{i:02d}.png')
+                b = f'@e[type=godborn:{who},limit=1,sort=nearest]'
+                if i % 6 == 0: print(m.command(f'damage {b} 0.1 minecraft:mob_attack by @e[type=iron_golem,limit=1,sort=nearest]'), m.command(f'data get entity {b} Pos'), flush=True)
+                m.command(f'execute as {b} at @s run tp Dev ~3.6 ~0.9 ~4.4 facing entity @s eyes'); time.sleep(.3); sh('import', '-window', 'root', f'shots/{name}_{i:02d}.png')
         elif k == 'shot': time.sleep(1); sh('import', '-window', 'root', f'shots/{v}.png')
         else: print(c, '=>', m.command(c), flush=True); time.sleep(.4)
