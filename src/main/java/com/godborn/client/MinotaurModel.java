@@ -77,7 +77,7 @@ public class MinotaurModel extends EntityModel<MinotaurModel.State> {
         super.setupAnim(s);
         float calm = 1;
         for (Move m : Move.values()) if (m != Move.NONE) calm -= s.poses[m.ordinal()];
-        calm = Mth.clamp(calm, 0, 1);
+        calm = Math.clamp(calm, 0, 1);
         float age = s.ageInTicks, speed = Math.min(1, s.walkAnimationSpeed), step = s.walkAnimationPos * 0.55f, charge = s.poses[Move.CHARGE.ordinal()], paw = s.poses[Move.PAW.ordinal()];
 
         // breathing, looking around, a swishing tail and twitchy ears
@@ -148,7 +148,7 @@ public class MinotaurModel extends EntityModel<MinotaurModel.State> {
         float shake = s.poses[Move.ROAR.ordinal()];
         head.yRot += Mth.sin(age * 1.7f) * 0.12f * shake;
         // Ends exactly where it began, after four full turns.
-        if (s.move == Move.WHIRL) root.yRot -= Mth.clamp(s.moveTime / Minotaur.WHIRL_TIME, 0, 1) * 4 * Mth.TWO_PI;
+        if (s.move == Move.WHIRL) root.yRot -= Math.clamp(s.moveTime / Minotaur.WHIRL_TIME, 0, 1) * 4 * Mth.TWO_PI;
 
         hips.y += drop;
         rightLeg.y += drop;

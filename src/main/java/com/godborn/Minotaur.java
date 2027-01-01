@@ -105,7 +105,7 @@ public class Minotaur extends Monster {
         setBase(Attributes.ATTACK_DAMAGE, 11);
         int players = level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(40)).size();
         float part = getHealth() / getMaxHealth();
-        setBase(Attributes.MAX_HEALTH, HEALTH + 80 * Mth.clamp(players - 1, 0, 7));
+        setBase(Attributes.MAX_HEALTH, HEALTH + 80 * Math.clamp(players - 1, 0, 7));
         setHealth(getMaxHealth() * part);
     }
 
@@ -120,7 +120,7 @@ public class Minotaur extends Monster {
     private Move shown = Move.NONE;
     private int shownFor;
 
-    public Move move() { return Move.values()[Mth.clamp(entityData.get(MOVE), 0, pose.length - 1)]; }
+    public Move move() { return Move.values()[Math.clamp(entityData.get(MOVE), 0, pose.length - 1)]; }
     public boolean enraged() { return entityData.get(ENRAGED); }
     public float pose(int move, float partial) { return Mth.lerp(partial, lastPose[move], pose[move]); }
     public float moveTime(float partial) { return shownFor + partial; }

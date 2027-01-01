@@ -180,7 +180,7 @@ public final class Town extends Structure {
             int i = backwards ? length - 1 - n : n;
             float sum = 0;
             for (int k = -6; k <= 6; k++) {                                          // the average of the land nearby
-                float at = Mth.clamp(i + k, 0, length - 1) / (float) step;
+                float at = Math.clamp(i + k, 0, length - 1) / (float) step;
                 int low = Math.min((int) at, land.length - 1), high = Math.min(low + 1, land.length - 1);
                 sum += Mth.lerp(at - low, land[low], land[high]);
             }
