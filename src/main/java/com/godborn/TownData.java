@@ -99,7 +99,11 @@ public final class TownData extends SavedData {
     static void save(ServerLevel level, BlockPos center) {
         TownData data = of(level);
         if (data.saved.contains(center)) return;
-        StructureStart start = level.structureManager().getStructureWithPieceAt(center, s -> s.value() instanceof Town t && t.ruined);
+        // The square can sit a little above or below the middle's own height on a slope, so look up and down for it.
+        StructureStart start = null;
+        for (int i = 0; i < 24 && start == null; i++) {
+            start = level.structureManager().getStructureWithPieceAt(center.above(i % 2 == 0 ? i : -i), s -> s.value() instanceof Town t && t.ruined);
+        }
         if (start == null || !(start.getStructure() instanceof Town town)) return;
         List<Job> jobs = new ArrayList<>();
         for (StructurePiece piece : start.getPieces()) {

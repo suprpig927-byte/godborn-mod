@@ -165,7 +165,8 @@ public final class Town extends Structure {
             tag.putString("People", people);
         }
 
-        StructurePlaceSettings settings() { return new StructurePlaceSettings().addProcessor(new TownLook(ruined, seed, god)); }
+        /** Blocks go down exactly as drawn. Letting them react to their neighbors would pop the wheat, since new land is still dark. */
+        StructurePlaceSettings settings() { return new StructurePlaceSettings().setKnownShape(true).addProcessor(new TownLook(ruined, seed, god)); }
     }
 
     public static class Building extends TemplateStructurePiece implements PieceBeardifierModifier {

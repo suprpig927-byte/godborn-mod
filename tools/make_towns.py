@@ -35,7 +35,18 @@ class Build:
             for y in range(y0, y1 + 1):
                 for z in range(z0, z1 + 1): s.set(x, y, z, block)
     def get(s, x, y, z): return s.b.get((x, y, z), AIR)
+    def connect(s):
+        """Joins fences to whatever is beside them, since blocks are placed exactly as written."""
+        for (x, y, z), st in list(s.b.items()):
+            n = st.split('[')[0]
+            if not n.endswith('_fence'): continue
+            on = []
+            for d, a, c in (('north', 0, -1), ('south', 0, 1), ('east', 1, 0), ('west', -1, 0)):
+                o = s.get(x + a, y, z + c).split('[')[0]
+                if o.endswith(('_fence', '_fence_gate', '_planks', '_log', 'hay_block', 'fieldstone', 'plaster')): on.append(d + '=true')
+            s.b[x, y, z] = n + (f"[{','.join(on)}]" if on else '')
     def write(s):
+        s.connect()
         pal, blocks = {}, []
         for (x, y, z), st in sorted(s.b.items(), key=lambda e: (e[0][1], e[0][2], e[0][0])):
             e = {'state': pal.setdefault(st, len(pal)), 'pos': [x, y, z]}

@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** Bottom left of the screen: your favor and your two powers, with a shade that drains as they recharge. */
+/** Bottom right of the screen, clear of the chat: your favor and your two powers, with a shade that drains as they recharge. */
 final class PowerHud {
     private PowerHud() {}
 
@@ -20,7 +20,7 @@ final class PowerHud {
         God god = d.parent();
         if (god == null) return;
         Font font = mc.font;
-        int x = 6, y = g.guiHeight() - 48;
+        int x = g.guiWidth() - 102, y = g.guiHeight() - 48;
         long now = mc.level.getGameTime();
         for (int i = 0; i < 2; i++) {
             Ability a = god.abilities.get(i);
@@ -32,7 +32,7 @@ final class PowerHud {
             g.fill(x, row, x + 2, row + 13, locked ? Draw.DIM : god.color);
             String key = GodbornClient.POWERS[i].getTranslatedKeyMessage().getString();
             g.text(font, locked ? "Level " + Ability.SECOND_LEVEL : key + "  " + a.title, x + 6, row + 3, locked ? Draw.DIM : left > 0 ? Draw.GRAY : Draw.WHITE);
-            if (left > 0) g.text(font, String.valueOf((left + 19) / 20), x + w + 4, row + 3, Draw.WHITE);
+            if (left > 0) g.text(font, String.valueOf((left + 19) / 20), x - 4 - font.width(String.valueOf((left + 19) / 20)), row + 3, Draw.WHITE);
         }
         int need = Progress.favorNeeded(d.level()), by = y + 32;
         g.fill(x, by, x + 96, by + 4, 0x90101218);
