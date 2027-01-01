@@ -35,7 +35,7 @@ jobs:
           for i in $(seq 1 120); do grep -q "Done (" server.log && break; sleep 4; done
           Xvfb :9 -screen 0 1280x720x24 +extension GLX > /dev/null 2>&1 &
           export DISPLAY=:9 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe SDL_VIDEO_FORCE_EGL=1 SDL_VIDEO_X11_FORCE_EGL=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 SHOTS=1
-          sleep 2; glxinfo -B > glx.log 2>&1; eglinfo -B >> glx.log 2>&1; openbox > /dev/null 2>&1 &
+          sleep 2; glxinfo -B > glx.log 2>&1 || true; eglinfo -B >> glx.log 2>&1 || true; openbox > /dev/null 2>&1 &
           ./gradlew runClient > client.log 2>&1 &
           for i in $(seq 1 60); do grep -q "joined the game" server.log && break; sleep 4; done
           sleep 25
