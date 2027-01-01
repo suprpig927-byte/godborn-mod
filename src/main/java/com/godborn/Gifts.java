@@ -306,7 +306,7 @@ public final class Gifts {
         Combat c = combat(p);
         c.streak = now - c.lastHit < 80 ? c.streak + 1 : 1;
         c.lastHit = now;
-        target.invulnerableTime = 0;                  // so the gift's own damage lands on top of the hit
+        target.setInvulnerableTime(0);                 // so the gift's own damage lands on top of the hit
         switch (gift) {
             case KERAUNOS -> Powers.near(p, target.position(), 6).stream().filter(e -> e != target).min(Comparator.comparingDouble(target::distanceToSqr)).ifPresent(e -> zap(p, target, e, 3 * power));
             case TEMPEST_SICKLE -> {

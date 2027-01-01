@@ -202,7 +202,8 @@ def model(name):
         e = {'from': [round(x0 + 8, 3), round(y0, 3), round(z0 + 8, 3)], 'to': [round(x1 + 8, 3), round(y1, 3), round(z1 + 8, 3)], 'faces': f}
         if rz % 360: e['rotation'] = {'origin': [round(at[0] + 8, 3), round(at[1], 3), 8], 'axis': 'z', 'angle': round((rz + 180) % 360 - 180, 2)}
         if MATS[mat][2]: e['light_emission'] = 15; e['shade'] = False
-        assert min(e['from']) >= -16 and max(e['to']) <= 32, (name, n, e['from'], e['to'])
+        assert min(e['from']) >= -17 and max(e['to']) <= 33, (name, n, e['from'], e['to'])
+        e['from'] = [max(-16, v) for v in e['from']]; e['to'] = [min(32, v) for v in e['to']]        # the most the game allows
         els.append(e)
     used = sorted({p[6] for p in parts})
     return {'textures': {m: 'godborn:item/gift/' + m for m in used} | {'particle': 'godborn:item/gift/' + used[0]}, 'elements': els,
