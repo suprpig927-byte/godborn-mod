@@ -36,6 +36,15 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=120) as m:
             sh('xdotool', 'click', '3')
             for i in (2, 3, 4): time.sleep(.12); sh('import', '-window', 'root', f'shots/g_{gift}_{i}.png')
             time.sleep(1.2); print('USED', gift, hp(), m.command('data get entity Dev Health'), m.command('data get entity Dev active_effects')[:300], flush=True)
+        elif k == 'power':     # god, key, whether the husks can move: use a power and report what happened
+            god, key, alive = v.split(); X, Z = int(base[0]), int(base[2])
+            for q in ('kill @e[type=husk]', 'kill @e[type=item]', 'kill @e[type=wolf]', 'effect clear Dev', 'clear Dev', 'effect give Dev minecraft:resistance infinite 4 true', f'execute as Dev run godborn god {god}', *['execute as Dev run godborn favor'] * (0 if key == 'r' else 2), 'execute as Dev run godborn cooldowns', f'tp Dev {X} 201 {Z+8} 180 8'): m.command(q)
+            time.sleep(1.5)
+            for a, b in ((0, 0), (-3, -2), (3, -2), (1, -5), (-5, 9)): m.command(f'summon husk {X+a}.5 201 {Z+b+4.5} {{NoAI:{1 - int(alive)}b,PersistenceRequired:1b,Tags:["t"],attributes:[{{id:"minecraft:max_health",base:70}}],Health:70f}}')
+            hp = lambda: re.findall(r'(\d+\.\d+)f', m.command('execute as @e[type=husk,tag=t] run data get entity @s Health'))
+            time.sleep(.5); sh('xdotool', 'key', key)
+            for i in range(3): time.sleep(.15); sh('import', '-window', 'root', f'shots/p_{god}_{key}_{i}.png')
+            time.sleep(3 + 4 * int(alive)); sh('import', '-window', 'root', f'shots/p_{god}_{key}_3.png'); print('POWER', god, key, hp(), pos(), m.command('data get entity Dev Health'), m.command('data get entity Dev active_effects')[:330], flush=True)
         elif k == 'burst':     # name, count, creature, distance: quick pictures of a fight
             name, n, who, far = v.split(); far = float(far)
             for i in range(int(n)):
