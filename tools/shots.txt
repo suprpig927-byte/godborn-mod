@@ -7,22 +7,42 @@ time set 4000
 weather clear
 gamemode spectator Dev
 key F1
-goto labyrinth
-execute as @e[type=godborn:minotaur,limit=1,sort=nearest] run data merge entity @s {NoAI:1b}
-execute as @e[type=godborn:minotaur,limit=1] at @s run tp Dev ^2 ^1 ^5 facing entity @s eyes
-execute as @e[type=godborn:minotaur,limit=1] at @s run tp @s ~ ~ ~ facing entity Dev
-wait 4
-shot 10_minotaur
-fill 0 199 785 46 199 831 minecraft:grass_block
-fill 2 200 787 44 206 787 godborn:marble_bricks
-fill 2 200 787 2 206 829 godborn:marble_bricks
-tp @e[type=godborn:minotaur,limit=1] 23 200 808
-tp Dev 30 203 815
+goto oasis_town
+cam 20 50 92 10 0 12
+shot 01_town
+cam -60 30 50 0 0 5
+shot 02_west
+cam 20 12 52 18 0 30
+shot 03_lake
+cam 21 9 8 20 2 -12
+shot 04_inn
+cam 30 8 24 24 1 8
+shot 05_market
+cam 0 6 26 0 3 0
+shot 06_square
+cam -14 6 20 -18 2 5
+shot 07_glass
+cam 46 9 -1 38 5 -10
+shot 08_villa
+goto oasis_town_ruined
+cam 20 50 92 10 0 12
+shot 11_ruin
+cam -60 30 50 0 0 5
+shot 12_ruin_west
+cam 32 9 52 18 0 36
+shot 13_boss_lake
+cam 0 7 36 0 1 0
+shot 14_ruin_square
+execute as @e[type=godborn:giant_scorpion,limit=1,sort=nearest] run data merge entity @s {NoAI:1b}
+execute as @e[type=godborn:giant_scorpion,limit=1,sort=nearest] at @s rotated ~ 0 run tp Dev ^4 ^3 ^9 facing entity @s eyes
 wait 3
-summon iron_golem 14 200 800 {attributes:[{id:"minecraft:max_health",base:900},{id:"minecraft:attack_damage",base:1},{id:"minecraft:knockback_resistance",base:0.5}],Health:900f}
-data merge entity @e[type=godborn:minotaur,limit=1] {NoAI:0b}
-burst 20_fight 40 minotaur
-tp @e[type=godborn:minotaur,limit=1] 23 200 808
-tp @e[type=iron_golem] 20 200 805
-data merge entity @e[type=godborn:minotaur,limit=1] {Health:95f}
-burst 30_rage 60 minotaur
+shot 15_boss
+execute as @e[type=godborn:scorpling,limit=1,sort=nearest] at @s rotated ~ 0 run tp Dev ^1 ^ ^2.5 facing entity @s feet
+wait 2
+shot 16_scorpling
+stage giant_scorpion
+data merge entity @e[type=godborn:giant_scorpion,limit=1,sort=nearest] {NoAI:0b}
+burst 20_fight 60 giant_scorpion 1.9
+data merge entity @e[type=godborn:giant_scorpion,limit=1,sort=nearest] {Health:100f}
+burst 30_rage 60 giant_scorpion 1.9
+data get entity @e[type=godborn:giant_scorpion,limit=1,sort=nearest] Health
