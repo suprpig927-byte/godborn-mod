@@ -5,10 +5,7 @@
   "biomes": [
     "minecraft:plains",
     "minecraft:sunflower_plains",
-    "minecraft:meadow",
-    "minecraft:forest",
-    "minecraft:flower_forest",
-    "minecraft:birch_forest"
+    "minecraft:meadow"
   ],
   "spawn_overrides": {},
   "step": "surface_structures",

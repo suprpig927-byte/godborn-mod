@@ -196,7 +196,7 @@ public final class Labyrinth extends Structure {
                     level.setBlock(at, bricks, 2);
                 }
                 Random spot = new Random(seed ^ (x * 341873128712L + z * 132897987541L));
-                level.setBlock(at.set(wx, y, wz), spot.nextInt(6) == 0 ? Blocks.MOSS_BLOCK.defaultBlockState() : inArena ? marble : bricks, 2);
+                level.setBlock(at.set(wx, y, wz), spot.nextInt(6) == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : inArena ? marble : bricks, 2);
                 for (int h = 1; h <= HEIGHT + 5; h++) {
                     BlockState put = air;
                     if (wall && h <= HEIGHT) put = corner ? pillar : spot.nextInt(14) == 0 ? Blocks.MOSSY_STONE_BRICKS.defaultBlockState() : bricks;

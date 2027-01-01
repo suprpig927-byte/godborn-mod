@@ -273,7 +273,7 @@ chest('olive_press', 3, 5, [item(gb + 'olives', 15, 4, 12), item(gb + 'olive_oil
 chest('winery', 3, 5, [item(q('sweet_berries'), 15, 4, 12), item(gb + 'wine', 6, 1, 2), item(q('glass_bottle'), 10, 2, 5)])
 chest('granary', 3, 6, [item(q('wheat'), 15, 8, 24), item(q('wheat_seeds'), 12, 6, 16), item(q('hay_block'), 6, 1, 3), item(q('bread'), 6, 1, 3)])
 js(f'{D}/loot_table/entities/cyclops.json', {'type': q('entity'), 'pools': [{'rolls': 1, 'entries': [item(gb + 'cyclops_eye')]}, {'rolls': 1, 'entries': [item(q('emerald'), 1, 8, 16)]}, {'rolls': 1, 'entries': [item(q('mutton'), 1, 3, 7)]}, {'rolls': 1, 'entries': [item(q('golden_apple'), 1, 1, 2)]}]})
-biomes = [q(b) for b in ('plains', 'sunflower_plains', 'meadow', 'forest', 'flower_forest', 'birch_forest')]
+biomes = [q(b) for b in ('plains', 'sunflower_plains', 'meadow')]
 for n, ruined in (('olive_hills', False), ('olive_hills_ruined', True)):
     js(f'{D}/worldgen/structure/{n}.json', {'type': gb + 'town', 'town': 'olive_hills', 'ruined': ruined, 'biomes': biomes, 'spawn_overrides': {} if ruined else {'monster': {'bounding_box': 'piece', 'spawns': []}}, 'step': 'surface_structures', 'terrain_adaptation': 'beard_thin'})
 js(f'{D}/worldgen/structure_set/towns.json', {'placement': {'type': q('random_spread'), 'salt': 73190264, 'separation': 20, 'spacing': 44, 'exclusion_zone': {'chunk_count': 10, 'other_set': q('villages')}},
