@@ -36,6 +36,8 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=240) as m:
         check('nobody lives in the ruins', count(f'type=godborn:townsfolk,{near(p, 100)}') == 0)
         run(f'kill @e[type=godborn:cyclops,{near(p, 100)}]', 1)
         time.sleep(240)
+        mended = run(f'fill {p[0] + 6} 55 {p[1] + 20} {p[0] + 9} 154 {p[1] + 78} minecraft:gold_block replace minecraft:coarse_dirt')
+        check('the road was mended', 'filled' not in mended)
         check('killing it brings the people back', count(f'type=godborn:townsfolk,{near(p, 100)}') >= 12)
     run('summon godborn:minotaur 8 150 8'); run('setblock 8 149 8 godborn:altar')
     check('labyrinth treasure', 'Dropped' in run('loot spawn 8 150 8 loot godborn:chests/labyrinth'))

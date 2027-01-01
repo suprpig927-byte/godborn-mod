@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "godborn:block/paving_slab"
+    },
+    "type=top": {
+      "model": "godborn:block/paving_slab_top"
+    },
+    "type=double": {
+      "model": "godborn:block/paving"
+    }
+  }
+}

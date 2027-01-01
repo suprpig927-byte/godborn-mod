@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "godborn:block/paving",
+    "top": "godborn:block/paving",
+    "side": "godborn:block/paving"
+  }
+}

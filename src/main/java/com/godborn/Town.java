@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,11 +18,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelWriter;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -34,6 +40,7 @@ import net.minecraft.world.level.levelgen.structure.TemplateStructurePiece;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilder;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.neoforged.bus.api.IEventBus;
@@ -135,16 +142,62 @@ public final class Town extends Structure {
         God god = God.values()[Math.floorMod((int) (seed >> 8), God.values().length)];
         return Optional.of(new GenerationStub(center, b -> {
             Plan plan = plan(town);
-            for (int[] r : plan.roads) b.addPiece(new Road(new BoundingBox(cx + r[0], middle - 30, cz + r[2], cx + r[1], middle + 30, cz + r[3]), ruined));
+            Spot plaza = plan.buildings.getFirst();
+            for (Spot s : plan.buildings) if (s.name.equals("plaza")) plaza = s;
+            int square = height(ctx, plaza, cx, cz);
+            for (int[] r : plan.roads) road(ctx, b, cx + r[0], cx + r[1], cz + r[2], cz + r[3], center, square);
             for (Spot s : plan.buildings) {
-                var id = Godborn.id(town + "/" + s.name);
-                Vec3i size = ctx.structureTemplateManager().getOrEmpty(id).getSize();
-                int x = cx + s.x, z = cz + s.z, w = size.getX() - 1, d = size.getZ() - 1;
-                int y = Math.round((ground(ctx, x, z) + ground(ctx, x + w, z) + ground(ctx, x, z + d) + ground(ctx, x + w, z + d) + 2 * ground(ctx, x + w / 2, z + d / 2)) / 6f);
-                b.addPiece(new Building(ctx.structureTemplateManager(), id.toString(), new BlockPos(x, Math.max(y, sea), z), new Info(ruined, seed, god, center, s.people)));
+                BlockPos at = new BlockPos(cx + s.x, height(ctx, s, cx, cz), cz + s.z);
+                b.addPiece(new Building(ctx.structureTemplateManager(), Godborn.id(town + "/" + s.name).toString(), at, new Info(ruined, seed, god, center, s.people)));
             }
         }));
     }
+
+    /** How high a building should stand to suit the land under it. */
+    private int height(GenerationContext ctx, Spot s, int cx, int cz) {
+        Vec3i size = ctx.structureTemplateManager().getOrEmpty(Godborn.id(town + "/" + s.name)).getSize();
+        int x = cx + s.x, z = cz + s.z, w = size.getX() - 1, d = size.getZ() - 1;
+        int y = Math.round((ground(ctx, x, z) + ground(ctx, x + w, z) + ground(ctx, x, z + d) + ground(ctx, x + w, z + d) + 2 * ground(ctx, x + w / 2, z + d / 2)) / 6f);
+        return Math.max(y, ctx.chunkGenerator().getSeaLevel());
+    }
+
+    /**
+     * Lays a road that leaves the square at the square's own height and then follows the land, never climbing more than half a block
+     * per step, so you can walk it without jumping. It's cut into short pieces so the land can be shaped around each one.
+     */
+    private void road(GenerationContext ctx, StructurePiecesBuilder b, int x0, int x1, int z0, int z1, BlockPos center, int square) {
+        boolean alongX = x1 - x0 > z1 - z0;
+        int length = (alongX ? x1 - x0 : z1 - z0) + 1, step = 3;
+        float[] land = new float[(length + step - 2) / step + 1];
+        for (int i = 0; i < land.length; i++) {
+            int a = Math.min(i * step, length - 1);
+            land[i] = alongX ? ground(ctx, x0 + a, (z0 + z1) / 2) : ground(ctx, (x0 + x1) / 2, z0 + a);
+        }
+        boolean backwards = alongX ? x1 < center.getX() : z1 < center.getZ();      // the square is at the far end
+        int[] tops = new int[length];
+        int now = square * 2;
+        for (int n = 0; n < length; n++) {
+            int i = backwards ? length - 1 - n : n;
+            float sum = 0;
+            for (int k = -6; k <= 6; k++) {                                          // the average of the land nearby
+                float at = Mth.clamp(i + k, 0, length - 1) / (float) step;
+                int low = Math.min((int) at, land.length - 1), high = Math.min(low + 1, land.length - 1);
+                sum += Mth.lerp(at - low, land[low], land[high]);
+            }
+            float want = sum / 13f * 2;
+            if (Math.abs(want - now) > 0.8f) now += want > now ? 1 : -1;
+            tops[i] = now;
+        }
+        for (int from = 0; from < length; from += ROAD_PIECE) {
+            int to = Math.min(length, from + ROAD_PIECE);
+            int[] part = Arrays.copyOfRange(tops, from, to);
+            int low = Arrays.stream(part).min().orElse(now) >> 1, high = Arrays.stream(part).max().orElse(now) >> 1;
+            b.addPiece(new Road(alongX ? new BoundingBox(x0 + from, low - 4, z0, x0 + to - 1, high + 8, z1)
+                    : new BoundingBox(x0, low - 4, z0 + from, x1, high + 8, z0 + to - 1), ruined, alongX, part));
+        }
+    }
+
+    private static final int ROAD_PIECE = 6;
 
     // ------------------------------------------------------------------ pieces
 
@@ -220,36 +273,85 @@ public final class Town extends Structure {
         @Override protected void handleDataMarker(String data, BlockPos pos, ServerLevelAccessor level, RandomSource random, BoundingBox area) {}
     }
 
-    /** Paving laid on top of the land, with a plank bridge over any water. */
+    /** A short stretch of paving, with a plank bridge over any water. */
     public static class Road extends StructurePiece implements PieceBeardifierModifier {
-        private final boolean ruined;
+        private final boolean ruined, alongX;
+        /** The height of each row, counted in half blocks. Odd rows get a slab on top. Roads from the first version have none. */
+        private final int[] tops;
 
-        Road(BoundingBox box, boolean ruined) {
+        Road(BoundingBox box, boolean ruined, boolean alongX, int[] tops) {
             super(ROAD.get(), 0, box);
             this.ruined = ruined;
+            this.alongX = alongX;
+            this.tops = tops;
         }
 
         Road(CompoundTag tag) {
             super(ROAD.get(), tag);
             this.ruined = tag.getBooleanOr("Ruined", false);
+            this.alongX = tag.getBooleanOr("AlongX", false);
+            this.tops = tag.getIntArray("Tops").orElse(new int[0]);
         }
 
-        @Override protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) { tag.putBoolean("Ruined", ruined); }
-        @Override public BoundingBox getBeardifierBox() { return boundingBox; }
-        @Override public TerrainAdjustment getTerrainAdjustment() { return TerrainAdjustment.NONE; }
-        @Override public int getBeardifierGroundLevelDelta() { return 0; }
+        @Override
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            tag.putBoolean("Ruined", ruined);
+            tag.putBoolean("AlongX", alongX);
+            tag.putIntArray("Tops", tops);
+        }
+
+        private int ground() { return tops.length == 0 ? boundingBox.minY() : tops[tops.length / 2] >> 1; }
+
+        @Override public BoundingBox getBeardifierBox() {
+            return new BoundingBox(boundingBox.minX(), ground(), boundingBox.minZ(), boundingBox.maxX(), ground() + 3, boundingBox.maxZ());
+        }
+        @Override public TerrainAdjustment getTerrainAdjustment() { return tops.length == 0 ? TerrainAdjustment.NONE : TerrainAdjustment.BEARD_THIN; }
+        @Override public int getBeardifierGroundLevelDelta() { return 1; }
 
         @Override
         public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
                                 BoundingBox area, ChunkPos chunk, BlockPos reference) {
             for (int x = Math.max(area.minX(), boundingBox.minX()); x <= Math.min(area.maxX(), boundingBox.maxX()); x++) {
                 for (int z = Math.max(area.minZ(), boundingBox.minZ()); z <= Math.min(area.maxZ(), boundingBox.maxZ()); z++) {
-                    BlockPos at = new BlockPos(x, level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1, z);
-                    BlockState there = level.getBlockState(at);
-                    if (!there.getFluidState().isEmpty()) level.setBlock(at, Blocks.SPRUCE_PLANKS.defaultBlockState(), 2);
-                    else if (!ruined || random.nextInt(4) > 0) level.setBlock(at, Content.PAVING.get().defaultBlockState(), 2);
+                    int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
+                    int top = tops.length == 0 ? surface * 2 : tops[alongX ? x - boundingBox.minX() : z - boundingBox.minZ()];
+                    boolean water = !level.getBlockState(new BlockPos(x, Math.min(surface, top >> 1), z)).getFluidState().isEmpty();
+                    if (tops.length > 0) {
+                        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+                        for (int y = Math.max(surface, (top >> 1) + 5); y > top >> 1; y--) {
+                            if (!level.getBlockState(at.set(x, y, z)).isAir()) level.setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+                        }
+                        for (int d = 1; d <= 12 && !water; d++) {
+                            if (level.getBlockState(at.set(x, (top >> 1) - d, z)).isSolidRender()) break;
+                            level.setBlock(at, Blocks.DIRT.defaultBlockState(), 2);
+                        }
+                    }
+                    pave(level, x, top, z, water, ruined && !water && random.nextInt(4) == 0);
                 }
             }
         }
+
+        private static void pave(LevelWriter level, int x, int top, int z, boolean bridge, boolean broken) {
+            BlockPos at = new BlockPos(x, top >> 1, z);
+            Block full = bridge ? Blocks.SPRUCE_PLANKS : broken ? Blocks.COARSE_DIRT : Content.PAVING.get(), half = bridge ? Blocks.SPRUCE_SLAB : Content.PAVING_SLAB.get();
+            level.setBlock(at, full.defaultBlockState(), 2);
+            if ((top & 1) == 1 && !broken) level.setBlock(at.above(), half.defaultBlockState(), 2);
+        }
+
+        /** Mends the holes that the monster left. Anything players have put there since stays. */
+        static void mend(ServerLevel level, BoundingBox box, boolean alongX, int[] tops) {
+            for (int x = box.minX(); x <= box.maxX(); x++) for (int z = box.minZ(); z <= box.maxZ(); z++) {
+                int row = alongX ? x - box.minX() : z - box.minZ();
+                if (row >= tops.length) continue;
+                BlockPos at = new BlockPos(x, tops[row] >> 1, z);
+                if (!level.getBlockState(at).is(BlockTags.DIRT) || !level.getBlockState(at.above()).canBeReplaced()) continue;
+                level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), 2);
+                pave(level, x, tops[row], z, false, false);
+            }
+        }
+
+        BoundingBox box() { return boundingBox; }
+        boolean alongX() { return alongX; }
+        int[] tops() { return tops; }
     }
 }
