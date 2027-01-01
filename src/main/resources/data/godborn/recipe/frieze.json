@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": "minecraft:blue_dye",
+    "O": "minecraft:orange_dye",
+    "M": "godborn:marble"
+  },
+  "pattern": [
+    "BOB",
+    "MMM"
+  ],
+  "result": {
+    "count": 3,
+    "id": "godborn:frieze"
+  }
+}

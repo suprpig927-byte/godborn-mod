@@ -1,0 +1,177 @@
+package com.godborn;
+
+import com.mojang.serialization.MapCodec;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/** Every block, item and creature the mod adds. */
+public final class Content {
+    private Content() {}
+
+    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Godborn.MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Godborn.MODID);
+    public static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(Godborn.MODID);
+    public static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Godborn.MODID);
+    public static final DeferredRegister<MapCodec<? extends StructureProcessor>> PROCESSORS =
+            DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, Godborn.MODID);
+
+    // ------------------------------------------------------------------ blocks
+
+    private static DeferredBlock<Block> stone(String name, MapColor color) {
+        DeferredBlock<Block> b = BLOCKS.registerSimpleBlock(name, p -> p.mapColor(color).strength(1.5f, 6f).requiresCorrectToolForDrops());
+        ITEMS.registerSimpleBlockItem(name, b);
+        return b;
+    }
+
+    private static DeferredBlock<StairBlock> stairs(String name, DeferredBlock<Block> of, MapColor color) {
+        DeferredBlock<StairBlock> b = BLOCKS.registerBlock(name, p -> new StairBlock(of.get().defaultBlockState(), p),
+                p -> p.mapColor(color).strength(1.5f, 6f).requiresCorrectToolForDrops());
+        ITEMS.registerSimpleBlockItem(name, b);
+        return b;
+    }
+
+    private static DeferredBlock<SlabBlock> slab(String name, MapColor color) {
+        DeferredBlock<SlabBlock> b = BLOCKS.registerBlock(name, SlabBlock::new, p -> p.mapColor(color).strength(1.5f, 6f).requiresCorrectToolForDrops());
+        ITEMS.registerSimpleBlockItem(name, b);
+        return b;
+    }
+
+    public static final DeferredBlock<Block> MARBLE = stone("marble", MapColor.QUARTZ);
+    public static final DeferredBlock<Block> MARBLE_BRICKS = stone("marble_bricks", MapColor.QUARTZ);
+    public static final DeferredBlock<StairBlock> MARBLE_STAIRS = stairs("marble_stairs", MARBLE, MapColor.QUARTZ);
+    public static final DeferredBlock<SlabBlock> MARBLE_SLAB = slab("marble_slab", MapColor.QUARTZ);
+    public static final DeferredBlock<RotatedPillarBlock> MARBLE_PILLAR = BLOCKS.registerBlock("marble_pillar", RotatedPillarBlock::new,
+            p -> p.mapColor(MapColor.QUARTZ).strength(1.5f, 6f).requiresCorrectToolForDrops());
+    public static final DeferredBlock<Block> ROOF_TILES = stone("roof_tiles", MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<StairBlock> ROOF_TILE_STAIRS = stairs("roof_tile_stairs", ROOF_TILES, MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<SlabBlock> ROOF_TILE_SLAB = slab("roof_tile_slab", MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<Block> PLASTER = stone("plaster", MapColor.TERRACOTTA_WHITE);
+    public static final DeferredBlock<Block> SCORCHED_PLASTER = stone("scorched_plaster", MapColor.TERRACOTTA_GRAY);
+    public static final DeferredBlock<Block> FIELDSTONE = stone("fieldstone", MapColor.SAND);
+    public static final DeferredBlock<Block> PAVING = stone("paving", MapColor.SAND);
+    public static final DeferredBlock<Block> FRIEZE = stone("frieze", MapColor.QUARTZ);
+
+    public static final List<String> SHOPS = List.of("bakery", "olive_press", "winery", "mill", "beekeeper", "stable");
+    public static final List<DeferredBlock<TownBlocks.Facing>> SIGNS = SHOPS.stream().map(s -> town(s + "_sign", p -> new TownBlocks.Facing(p, true), MapColor.WOOD)).toList();
+    public static final DeferredBlock<TownBlocks.OfGod> PATRON_BANNER = town("patron_banner", p -> new TownBlocks.OfGod(p, false), MapColor.COLOR_BLUE);
+    public static final DeferredBlock<TownBlocks.OfGod> PATRON_STATUE = town("patron_statue", p -> new TownBlocks.OfGod(p, true), MapColor.GOLD);
+    public static final DeferredBlock<TownBlocks.NoticeBoard> NOTICE_BOARD = town("notice_board", TownBlocks.NoticeBoard::new, MapColor.WOOD);
+
+    private static <B extends Block> DeferredBlock<B> town(String name, java.util.function.Function<net.minecraft.world.level.block.state.BlockBehaviour.Properties, B> make, MapColor color) {
+        DeferredBlock<B> b = BLOCKS.registerBlock(name, make, p -> p.mapColor(color).strength(1f, 3f).noOcclusion());
+        ITEMS.registerSimpleBlockItem(name, b);
+        return b;
+    }
+
+    public static final DeferredBlock<AltarBlock> ALTAR = BLOCKS.registerBlock("altar", AltarBlock::new,
+            p -> p.mapColor(MapColor.GOLD).strength(2.5f, 9f).requiresCorrectToolForDrops().lightLevel(s -> 10).noOcclusion());
+
+    static {
+        ITEMS.registerSimpleBlockItem("marble_pillar", MARBLE_PILLAR);
+        ITEMS.registerSimpleBlockItem("altar", ALTAR);
+    }
+
+    // ------------------------------------------------------------------ creatures
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Minotaur>> MINOTAUR = ENTITIES.registerEntityType("minotaur", Minotaur::new,
+            MobCategory.MONSTER, b -> b.sized(0.8f, 2.05f).eyeHeight(1.75f).clientTrackingRange(10));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Cyclops>> CYCLOPS = ENTITIES.registerEntityType("cyclops", Cyclops::new,
+            MobCategory.MONSTER, b -> b.sized(0.8f, 2.05f).eyeHeight(1.78f).clientTrackingRange(12));
+    public static final DeferredHolder<EntityType<?>, EntityType<Townsfolk>> TOWNSFOLK = ENTITIES.registerEntityType("townsfolk", Townsfolk::new,
+            MobCategory.MISC, b -> b.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+
+    // ------------------------------------------------------------------ food from the towns
+
+    private static DeferredItem<Item> food(String name, int hunger, float saturation, boolean drink, MobEffectInstance... effects) {
+        return ITEMS.registerSimpleItem(name, p -> {
+            Consumable.Builder how = drink ? Consumables.defaultDrink() : Consumables.defaultFood();
+            if (effects.length > 0) how.onConsume(new ApplyStatusEffectsConsumeEffect(List.of(effects)));
+            FoodProperties.Builder food = new FoodProperties.Builder().nutrition(hunger).saturationModifier(saturation);
+            if (effects.length > 0) food.alwaysEdible();
+            p = p.food(food.build(), how.build());
+            return drink ? p.stacksTo(16).usingConvertsTo(Items.GLASS_BOTTLE) : p;
+        });
+    }
+
+    private static MobEffectInstance effect(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int seconds, int level) { return new MobEffectInstance(what, seconds * 20, level - 1); }
+
+    public static final DeferredItem<Item> OLIVES = food("olives", 3, 0.6f, false);
+    public static final DeferredItem<Item> OLIVE_OIL = food("olive_oil", 1, 0.4f, true, effect(MobEffects.SPEED, 90, 2));
+    public static final DeferredItem<Item> WINE = food("wine", 2, 0.4f, true, effect(MobEffects.STRENGTH, 60, 1), effect(MobEffects.NAUSEA, 5, 1));
+    public static final DeferredItem<Item> BAKLAVA = food("baklava", 6, 0.8f, false, effect(MobEffects.REGENERATION, 8, 2));
+    public static final DeferredItem<Item> HEROS_LOAF = food("heros_loaf", 10, 1f, false, effect(MobEffects.ABSORPTION, 120, 2), effect(MobEffects.RESISTANCE, 60, 1));
+
+    // ------------------------------------------------------------------ items
+
+    public static final DeferredItem<Item> BULL_IDOL = ITEMS.registerSimpleItem("bull_idol", p -> p.stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> MINOTAUR_HORN = ITEMS.registerSimpleItem("minotaur_horn", p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<Item> LABRYS = ITEMS.registerItem("labrys", Item::new,
+            p -> p.axe(ToolMaterial.DIAMOND, 7f, -3.1f).rarity(Rarity.EPIC));
+    public static final DeferredItem<SpawnEggItem> MINOTAUR_EGG = ITEMS.registerItem("minotaur_spawn_egg", SpawnEggItem::new, p -> p.spawns(MINOTAUR.get()));
+
+    public static final DeferredItem<Item> CYCLOPS_EYE = ITEMS.registerSimpleItem("cyclops_eye", p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<SpawnEggItem> CYCLOPS_EGG = ITEMS.registerItem("cyclops_spawn_egg", SpawnEggItem::new, p -> p.spawns(CYCLOPS.get()));
+    public static final DeferredItem<SpawnEggItem> TOWNSFOLK_EGG = ITEMS.registerItem("townsfolk_spawn_egg", SpawnEggItem::new, p -> p.spawns(TOWNSFOLK.get()));
+
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("godborn", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.godborn"))
+            .withTabsBefore(CreativeModeTabs.COMBAT)
+            .icon(() -> ALTAR.get().asItem().getDefaultInstance())
+            .displayItems((params, out) -> {
+                for (DeferredBlock<? extends Block> b : List.of(ALTAR, MARBLE, MARBLE_BRICKS, MARBLE_PILLAR, MARBLE_STAIRS, MARBLE_SLAB,
+                        ROOF_TILES, ROOF_TILE_STAIRS, ROOF_TILE_SLAB, PLASTER, SCORCHED_PLASTER, FIELDSTONE, PAVING, FRIEZE, PATRON_STATUE, PATRON_BANNER, NOTICE_BOARD)) out.accept(b.get());
+                for (DeferredBlock<? extends Block> b : SIGNS) out.accept(b.get());
+                for (DeferredItem<Item> f : List.of(OLIVES, OLIVE_OIL, WINE, BAKLAVA, HEROS_LOAF)) out.accept(f.get());
+                out.accept(BULL_IDOL.get());
+                out.accept(MINOTAUR_HORN.get());
+                out.accept(LABRYS.get());
+                out.accept(CYCLOPS_EYE.get());
+                out.accept(MINOTAUR_EGG.get());
+                out.accept(CYCLOPS_EGG.get());
+                out.accept(TOWNSFOLK_EGG.get());
+            }).build());
+
+    static void register(IEventBus bus) {
+        PROCESSORS.register("greek_village", () -> GreekVillages.Hellenize.CODEC);
+        PROCESSORS.register("town_look", () -> TownLook.CODEC);
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        TABS.register(bus);
+        PROCESSORS.register(bus);
+        bus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(MINOTAUR.get(), Minotaur.createAttributes().build());
+            e.put(CYCLOPS.get(), Cyclops.createAttributes().build());
+            e.put(TOWNSFOLK.get(), Townsfolk.createAttributes().build());
+        });
+    }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#minecraft:planks",
+    "B": "minecraft:paper",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPP",
+    "PBP",
+    "S S"
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:notice_board"
+  }
+}

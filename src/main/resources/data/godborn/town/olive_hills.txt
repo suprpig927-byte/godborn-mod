@@ -1,0 +1,44 @@
+road -62 -10 -2 1
+road 10 76 -2 1
+road -2 1 -46 -10
+road -2 1 10 72
+plaza -9 -9 resident@4,15 resident@14,12
+temple -28 -31 resident@8,19
+cypress -32 -20
+cypress -31 -13
+cypress -10 -24
+cypress -10 -15
+bakery 5 -19 baker@8,8
+olive_press 20 -12 olive_presser@5,7
+winery 20 -24 vintner@6,7
+home_b 32 -13 resident@4,7
+home_a 33 -25
+home_c 5 -30 resident@4,7
+home_b -11 -42
+home_a 6 -42 resident@4,7
+home_a -20 4 resident@4,7
+stable -33 3 horse_trader@5,7 horse@3,9 horse@7,11 horse@8,9
+home_c -44 4 resident@4,7
+home_a -40 -14 resident@4,7
+home_b -50 -15
+mill -48 15 miller@6,11
+grove -35 19
+apiary -18 15 beekeeper@6,6 bee@3,3 bee@5,3
+granary_a 39 4
+granary_b 49 4 resident@4,8
+vineyard 44 -20
+vineyard 60 -20
+wheat_scarecrow 4 14 farmer@8,8
+wheat_a 21 14
+wheat_b 4 31 !cyclops@8,8 !sheep@3,3 !sheep@13,4 !sheep@5,13 !sheep@12,12
+wheat_a 21 31 farmer@4,12
+wheat_b 40 15
+wheat_a 57 15 farmer@10,4
+wheat_b 40 32
+wheat_a 57 32
+wheat_a 4 50
+wheat_b 21 50
+wheat_b -20 27 farmer@8,4
+wheat_a -20 44
+wheat_a -37 32
+wheat_b -37 49

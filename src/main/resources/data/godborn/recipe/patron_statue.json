@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "minecraft:gold_block",
+    "M": "godborn:marble"
+  },
+  "pattern": [
+    " G ",
+    "GGG",
+    " M "
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:patron_statue"
+  }
+}

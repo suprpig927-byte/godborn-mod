@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "godborn:block/mill_sign"
+    },
+    "facing=west": {
+      "model": "godborn:block/mill_sign",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "godborn:block/mill_sign",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "godborn:block/mill_sign",
+      "y": 270
+    }
+  }
+}

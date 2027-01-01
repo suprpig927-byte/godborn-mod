@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "godborn:block/roof_tiles",
+    "top": "godborn:block/roof_tiles",
+    "side": "godborn:block/roof_tiles"
+  }
+}

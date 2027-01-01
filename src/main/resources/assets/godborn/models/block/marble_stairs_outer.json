@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "godborn:block/marble",
+    "top": "godborn:block/marble",
+    "side": "godborn:block/marble"
+  }
+}

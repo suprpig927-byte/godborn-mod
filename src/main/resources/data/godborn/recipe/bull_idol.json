@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bone",
+    "G": "minecraft:gold_ingot",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "B B",
+    "GLG",
+    " G "
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:bull_idol"
+  }
+}

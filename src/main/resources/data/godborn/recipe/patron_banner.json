@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "W": "minecraft:blue_wool"
+  },
+  "pattern": [
+    "GGG",
+    "WWW",
+    "WWW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:patron_banner"
+  }
+}

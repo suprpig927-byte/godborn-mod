@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": "minecraft:calcite",
+    "Q": "minecraft:quartz"
+  },
+  "pattern": [
+    "CCC",
+    "CQC",
+    "CCC"
+  ],
+  "result": {
+    "count": 8,
+    "id": "godborn:marble"
+  }
+}

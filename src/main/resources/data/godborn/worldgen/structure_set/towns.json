@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 73190264,
+    "separation": 20,
+    "spacing": 44,
+    "exclusion_zone": {
+      "chunk_count": 10,
+      "other_set": "minecraft:villages"
+    }
+  },
+  "structures": [
+    {
+      "structure": "godborn:olive_hills",
+      "weight": 3
+    },
+    {
+      "structure": "godborn:olive_hills_ruined",
+      "weight": 2
+    }
+  ]
+}

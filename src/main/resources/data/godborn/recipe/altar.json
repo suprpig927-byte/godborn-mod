@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "F": "minecraft:flint_and_steel",
+    "Q": [
+      "godborn:marble",
+      "godborn:marble_bricks",
+      "minecraft:quartz_block"
+    ]
+  },
+  "pattern": [
+    "GFG",
+    " Q ",
+    "QQQ"
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:altar"
+  }
+}

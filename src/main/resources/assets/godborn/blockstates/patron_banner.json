@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=south,god=zeus": {
+      "model": "godborn:block/patron_banner_zeus"
+    },
+    "facing=south,god=poseidon": {
+      "model": "godborn:block/patron_banner_poseidon"
+    },
+    "facing=south,god=hades": {
+      "model": "godborn:block/patron_banner_hades"
+    },
+    "facing=south,god=ares": {
+      "model": "godborn:block/patron_banner_ares"
+    },
+    "facing=south,god=athena": {
+      "model": "godborn:block/patron_banner_athena"
+    },
+    "facing=south,god=hephaestus": {
+      "model": "godborn:block/patron_banner_hephaestus"
+    },
+    "facing=west,god=zeus": {
+      "model": "godborn:block/patron_banner_zeus",
+      "y": 90
+    },
+    "facing=west,god=poseidon": {
+      "model": "godborn:block/patron_banner_poseidon",
+      "y": 90
+    },
+    "facing=west,god=hades": {
+      "model": "godborn:block/patron_banner_hades",
+      "y": 90
+    },
+    "facing=west,god=ares": {
+      "model": "godborn:block/patron_banner_ares",
+      "y": 90
+    },
+    "facing=west,god=athena": {
+      "model": "godborn:block/patron_banner_athena",
+      "y": 90
+    },
+    "facing=west,god=hephaestus": {
+      "model": "godborn:block/patron_banner_hephaestus",
+      "y": 90
+    },
+    "facing=north,god=zeus": {
+      "model": "godborn:block/patron_banner_zeus",
+      "y": 180
+    },
+    "facing=north,god=poseidon": {
+      "model": "godborn:block/patron_banner_poseidon",
+      "y": 180
+    },
+    "facing=north,god=hades": {
+      "model": "godborn:block/patron_banner_hades",
+      "y": 180
+    },
+    "facing=north,god=ares": {
+      "model": "godborn:block/patron_banner_ares",
+      "y": 180
+    },
+    "facing=north,god=athena": {
+      "model": "godborn:block/patron_banner_athena",
+      "y": 180
+    },
+    "facing=north,god=hephaestus": {
+      "model": "godborn:block/patron_banner_hephaestus",
+      "y": 180
+    },
+    "facing=east,god=zeus": {
+      "model": "godborn:block/patron_banner_zeus",
+      "y": 270
+    },
+    "facing=east,god=poseidon": {
+      "model": "godborn:block/patron_banner_poseidon",
+      "y": 270
+    },
+    "facing=east,god=hades": {
+      "model": "godborn:block/patron_banner_hades",
+      "y": 270
+    },
+    "facing=east,god=ares": {
+      "model": "godborn:block/patron_banner_ares",
+      "y": 270
+    },
+    "facing=east,god=athena": {
+      "model": "godborn:block/patron_banner_athena",
+      "y": 270
+    },
+    "facing=east,god=hephaestus": {
+      "model": "godborn:block/patron_banner_hephaestus",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "godborn:block/beekeeper_sign"
+    },
+    "facing=west": {
+      "model": "godborn:block/beekeeper_sign",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "godborn:block/beekeeper_sign",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "godborn:block/beekeeper_sign",
+      "y": 270
+    }
+  }
+}
