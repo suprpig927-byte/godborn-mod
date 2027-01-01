@@ -1,0 +1,43 @@
+op Dev
+shot 01_choose_parent
+godborn god zeus
+effect give Dev minecraft:night_vision infinite 0 true
+gamerule advance_time false
+time set 4000
+weather clear
+key Escape
+godborn favor
+key g
+wait 1
+shot 02_skills
+key Escape
+gamemode spectator Dev
+key F1
+goto olive_hills
+cam 20 55 95 8 0 10
+shot 03_town_from_south
+cam -75 40 40 -5 0 0
+shot 04_town_from_west
+cam 0 7 22 0 3 -8
+shot 05_square
+cam 16 5 6 12 3 -12
+shot 06_bakery
+cam 4 4 11 4 1 7
+shot 07_board
+execute at @e[type=godborn:townsfolk,limit=1,sort=nearest] run tp Dev ^ ^1 ^4 facing entity @e[type=godborn:townsfolk,limit=1,sort=nearest] eyes
+wait 4
+shot 08_person
+goto olive_hills_ruined
+cam 20 55 95 8 0 10
+shot 09_ruin
+cam -75 40 40 -5 0 0
+shot 10_ruin_west
+execute as @e[type=godborn:cyclops,limit=1] at @s run tp Dev ^ ^4 ^12 facing entity @s eyes
+wait 5
+shot 11_cyclops
+goto labyrinth
+cam -40 40 -40 0 0 0
+shot 12_labyrinth
+execute as @e[type=godborn:minotaur,limit=1] at @s run tp Dev ^ ^1 ^5 facing entity @s eyes
+wait 4
+shot 13_minotaur
