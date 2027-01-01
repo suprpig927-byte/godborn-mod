@@ -64,6 +64,8 @@ public final class Town extends Structure {
     public static final DeferredHolder<StructureType<?>, StructureType<Town>> TYPE = TYPES.register("town", () -> () -> CODEC);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> BUILDING = PIECES.register("town_building",
             () -> (StructurePieceType.StructureTemplateType) Building::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> DUNES = PIECES.register("town_dunes",
+            () -> (StructurePieceType.ContextlessType) Dunes::new);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> ROAD = PIECES.register("town_road",
             () -> (StructurePieceType.ContextlessType) Road::new);
 
@@ -145,11 +147,15 @@ public final class Town extends Structure {
             Spot plaza = plan.buildings.getFirst();
             for (Spot s : plan.buildings) if (s.name.equals("plaza")) plaza = s;
             int square = height(ctx, plaza, cx, cz);
+            boolean sandy = town.equals("oasis_town");
+            BlockPos hollow = center;
             for (int[] r : plan.roads) road(ctx, b, cx + r[0], cx + r[1], cz + r[2], cz + r[3], center, square);
             for (Spot s : plan.buildings) {
-                BlockPos at = new BlockPos(cx + s.x, height(ctx, s, cx, cz), cz + s.z);
+                BlockPos at = new BlockPos(cx + s.x, height(ctx, s, cx, cz) - (s.name.equals("lake") ? LAKE_DEPTH : 0), cz + s.z);
+                if (s.name.equals("lake")) hollow = at.offset(13, 0, 11);
                 b.addPiece(new Building(ctx.structureTemplateManager(), Godborn.id(town + "/" + s.name).toString(), at, new Info(ruined, seed, god, center, s.people)));
             }
+            if (sandy && ruined) b.addPiece(new Dunes(new BoundingBox(cx - 66, middle - 24, cz - 50, cx + 82, middle + 30, cz + 76), seed, center, hollow));
         }));
     }
 
@@ -193,7 +199,7 @@ public final class Town extends Structure {
             int[] part = Arrays.copyOfRange(tops, from, to);
             int low = Arrays.stream(part).min().orElse(now) >> 1, high = Arrays.stream(part).max().orElse(now) >> 1;
             b.addPiece(new Road(alongX ? new BoundingBox(x0 + from, low - 4, z0, x0 + to - 1, high + 8, z1)
-                    : new BoundingBox(x0, low - 4, z0 + from, x1, high + 8, z0 + to - 1), ruined, alongX, part));
+                    : new BoundingBox(x0, low - 4, z0 + from, x1, high + 8, z0 + to - 1), ruined, alongX, town.equals("oasis_town"), part));
         }
     }
 
@@ -219,19 +225,28 @@ public final class Town extends Structure {
         }
 
         /** Blocks go down exactly as drawn. Letting them react to their neighbors would pop the wheat, since new land is still dark. */
-        StructurePlaceSettings settings() { return new StructurePlaceSettings().setKnownShape(true).addProcessor(new TownLook(ruined, seed, god)); }
+        StructurePlaceSettings settings(String building) {
+            return new StructurePlaceSettings().setKnownShape(true).addProcessor(new TownLook(ruined, seed, god, sandy(building), sunk(building)));
+        }
     }
+
+    /** How many layers of the lake are below the ground. */
+    static final int LAKE_DEPTH = 2;
+
+    /** Buildings that belong in the desert. */
+    static boolean sandy(String building) { return building.contains("oasis_town/"); }
+    static boolean sunk(String building) { return building.endsWith("/lake"); }
 
     public static class Building extends TemplateStructurePiece implements PieceBeardifierModifier {
         public final Info info;
 
         Building(StructureTemplateManager templates, String id, BlockPos at, Info info) {
-            super(BUILDING.get(), 0, templates, net.minecraft.resources.Identifier.parse(id), id, info.settings(), at);
+            super(BUILDING.get(), 0, templates, net.minecraft.resources.Identifier.parse(id), id, info.settings(id), at);
             this.info = info;
         }
 
         Building(StructureTemplateManager templates, CompoundTag tag) {
-            super(BUILDING.get(), tag, templates, id -> Info.read(tag).settings());
+            super(BUILDING.get(), tag, templates, id -> Info.read(tag).settings(id.toString()));
             this.info = Info.read(tag);
         }
 
@@ -244,7 +259,9 @@ public final class Town extends Structure {
         }
 
         // The building's lowest layer is the ground itself, so the land should come up level with the next one.
-        @Override public BoundingBox getBeardifierBox() { return boundingBox; }
+        @Override public BoundingBox getBeardifierBox() {
+            return !sunk(templateName) ? boundingBox : new BoundingBox(boundingBox.minX(), boundingBox.minY() + LAKE_DEPTH, boundingBox.minZ(), boundingBox.maxX(), boundingBox.maxY(), boundingBox.maxZ());
+        }
         @Override public TerrainAdjustment getTerrainAdjustment() { return TerrainAdjustment.BEARD_THIN; }
         @Override public int getBeardifierGroundLevelDelta() { return 1; }
 
@@ -253,14 +270,15 @@ public final class Town extends Structure {
                                 BoundingBox area, ChunkPos chunk, BlockPos reference) {
             super.postProcess(level, structures, generator, random, area, chunk, reference);
             // Nothing should hang in the air where the land drops away.
-            BlockState fill = Content.FIELDSTONE.get().defaultBlockState();
+            boolean sandy = sandy(templateName);
+            BlockState fill = (sandy ? Blocks.SANDSTONE : Content.FIELDSTONE.get()).defaultBlockState(), upper = (sandy ? Blocks.SANDSTONE : Blocks.DIRT).defaultBlockState();
             BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
             for (int x = Math.max(area.minX(), boundingBox.minX()); x <= Math.min(area.maxX(), boundingBox.maxX()); x++) {
                 for (int z = Math.max(area.minZ(), boundingBox.minZ()); z <= Math.min(area.maxZ(), boundingBox.maxZ()); z++) {
                     if (level.getBlockState(at.set(x, templatePosition.getY(), z)).isAir()) continue;
                     for (int d = 1; d <= 10; d++) {
                         if (level.getBlockState(at.set(x, templatePosition.getY() - d, z)).isSolidRender()) break;
-                        level.setBlock(at, d < 3 ? Blocks.DIRT.defaultBlockState() : fill, 2);
+                        level.setBlock(at, d < 3 ? upper : fill, 2);
                     }
                 }
             }
@@ -275,14 +293,15 @@ public final class Town extends Structure {
 
     /** A short stretch of paving, with a plank bridge over any water. */
     public static class Road extends StructurePiece implements PieceBeardifierModifier {
-        private final boolean ruined, alongX;
+        private final boolean ruined, alongX, sandy;
         /** The height of each row, counted in half blocks. Odd rows get a slab on top. Roads from the first version have none. */
         private final int[] tops;
 
-        Road(BoundingBox box, boolean ruined, boolean alongX, int[] tops) {
+        Road(BoundingBox box, boolean ruined, boolean alongX, boolean sandy, int[] tops) {
             super(ROAD.get(), 0, box);
             this.ruined = ruined;
             this.alongX = alongX;
+            this.sandy = sandy;
             this.tops = tops;
         }
 
@@ -290,6 +309,7 @@ public final class Town extends Structure {
             super(ROAD.get(), tag);
             this.ruined = tag.getBooleanOr("Ruined", false);
             this.alongX = tag.getBooleanOr("AlongX", false);
+            this.sandy = tag.getBooleanOr("Sandy", false);
             this.tops = tag.getIntArray("Tops").orElse(new int[0]);
         }
 
@@ -297,6 +317,7 @@ public final class Town extends Structure {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             tag.putBoolean("Ruined", ruined);
             tag.putBoolean("AlongX", alongX);
+            tag.putBoolean("Sandy", sandy);
             tag.putIntArray("Tops", tops);
         }
 
@@ -323,7 +344,7 @@ public final class Town extends Structure {
                         }
                         for (int d = 1; d <= 12 && !water; d++) {
                             if (level.getBlockState(at.set(x, (top >> 1) - d, z)).isSolidRender()) break;
-                            level.setBlock(at, Blocks.DIRT.defaultBlockState(), 2);
+                            level.setBlock(at, (sandy ? Blocks.SANDSTONE : Blocks.DIRT).defaultBlockState(), 2);
                         }
                     }
                     pave(level, x, top, z, water, ruined && !water && random.nextInt(4) == 0);
@@ -344,7 +365,8 @@ public final class Town extends Structure {
                 int row = alongX ? x - box.minX() : z - box.minZ();
                 if (row >= tops.length) continue;
                 BlockPos at = new BlockPos(x, tops[row] >> 1, z);
-                if (!level.getBlockState(at).is(BlockTags.DIRT) || !level.getBlockState(at.above()).canBeReplaced()) continue;
+                for (int y = 1; y < 7 && level.getBlockState(at.above(y)).is(BlockTags.SAND); y++) level.setBlock(at.above(y), Blocks.AIR.defaultBlockState(), 2);      // sweep the sand off
+                if (!level.getBlockState(at).is(BlockTags.DIRT) && !level.getBlockState(at).is(BlockTags.SAND) || !level.getBlockState(at.above()).canBeReplaced()) continue;
                 level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), 2);
                 pave(level, x, tops[row], z, false, false);
             }
@@ -353,5 +375,63 @@ public final class Town extends Structure {
         BoundingBox box() { return boundingBox; }
         boolean alongX() { return alongX; }
         int[] tops() { return tops; }
+    }
+
+    /** Sand that has blown over a ruined desert town, up against its walls and across its streets. */
+    public static class Dunes extends StructurePiece implements PieceBeardifierModifier {
+        private final long seed;
+        private final BlockPos center, hollow;
+
+        Dunes(BoundingBox box, long seed, BlockPos center, BlockPos hollow) {
+            super(DUNES.get(), 0, box);
+            this.seed = seed;
+            this.center = center;
+            this.hollow = hollow;
+        }
+
+        Dunes(CompoundTag tag) {
+            super(DUNES.get(), tag);
+            this.seed = tag.getLongOr("Seed", 0L);
+            int[] at = tag.getIntArray("At").orElse(new int[4]);
+            this.center = new BlockPos(at[0], 0, at[1]);
+            this.hollow = new BlockPos(at[2], 0, at[3]);
+        }
+
+        @Override
+        protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+            tag.putLong("Seed", seed);
+            tag.putIntArray("At", new int[]{center.getX(), center.getZ(), hollow.getX(), hollow.getZ()});
+        }
+
+        // The sand lies on top of the land, so the land itself stays as it is.
+        @Override public BoundingBox getBeardifierBox() { return boundingBox; }
+        @Override public TerrainAdjustment getTerrainAdjustment() { return TerrainAdjustment.NONE; }
+        @Override public int getBeardifierGroundLevelDelta() { return 0; }
+
+        /** How deep the sand is here. Nothing in the middle of the square or in the dry lake. */
+        private int depth(int x, int z) {
+            float sand = (TownLook.smooth(Math.floorDiv(x, 2), Math.floorDiv(z, 2), (int) seed + 9) - 0.42f) * 13 + TownLook.at(x, 1, z, (int) seed) * 0.5f;
+            double square = Math.sqrt(center.distToCenterSqr(x, center.getY(), z)) - 7, lake = Math.sqrt(hollow.distToCenterSqr(x, hollow.getY(), z)) - 15;
+            double edge = Math.min(Math.min(x - boundingBox.minX(), boundingBox.maxX() - x), Math.min(z - boundingBox.minZ(), boundingBox.maxZ() - z));
+            return (int) Math.min(5, sand * Math.clamp(Math.min(Math.min(square, lake), edge) / 8, 0, 1));
+        }
+
+        @Override
+        public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
+                                BoundingBox area, ChunkPos chunk, BlockPos reference) {
+            BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+            for (int x = Math.max(area.minX(), boundingBox.minX()); x <= Math.min(area.maxX(), boundingBox.maxX()); x++) {
+                for (int z = Math.max(area.minZ(), boundingBox.minZ()); z <= Math.min(area.maxZ(), boundingBox.maxZ()); z++) {
+                    int depth = depth(x, z);
+                    if (depth <= 0) continue;
+                    int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z);
+                    while (!level.getBlockState(at.set(x, y, z)).isAir()) y++;
+                    BlockState ground = level.getBlockState(at.set(x, y - 1, z));
+                    boolean slab = ground.is(Content.PAVING_SLAB.get());
+                    if (!(slab || ground.is(Content.PAVING.get()) || ground.is(BlockTags.SAND) || ground.is(BlockTags.DIRT) || ground.is(Blocks.GRASS_BLOCK))) continue;
+                    for (int i = 0; i < depth; i++) level.setBlock(at.set(x, y + i, z), Blocks.SAND.defaultBlockState(), 2);
+                }
+            }
+        }
     }
 }

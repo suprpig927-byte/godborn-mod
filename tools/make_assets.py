@@ -133,14 +133,20 @@ def loaf(p): p.oval(3, 8, 29, 27)
 def eye(p): p.oval(3, 6, 29, 27); p.oval(11, 10, 22, 22, 0); p.oval(14, 13, 19, 19)
 symbol_png('olives', symbol(16, (128, 158, 70), olives)); symbol_png('olive_oil', symbol(16, (222, 196, 84), bottle)); symbol_png('wine', symbol(16, (142, 62, 128), jug))
 symbol_png('baklava', symbol(16, (226, 164, 78), cake)); symbol_png('heros_loaf', symbol(16, (214, 142, 74), loaf)); symbol_png('cyclops_eye', symbol(16, (244, 226, 190), eye))
-for n, c, dots in (('cyclops_spawn_egg', (206, 152, 120), (84, 56, 44, 255)), ('townsfolk_spawn_egg', (252, 244, 230), (232, 92, 120, 255))):
+def dates(p): p.oval(3, 13, 13, 29); p.oval(12, 15, 21, 31); p.oval(19, 12, 29, 28); p.line([(8, 14), (16, 4), (24, 13)], 2); p.line([(16, 4), (16, 15)], 2)
+def spice(p): p.poly([(16, 5), (29, 24), (3, 24)]); p.box(2, 24, 30, 29)
+def stinger(p): p.poly([(4, 30), (3, 18), (10, 8), (22, 2), (30, 3), (20, 9), (15, 18), (14, 29)])
+def blade(p): p.poly([(8, 20), (13, 9), (22, 3), (31, 1), (27, 10), (20, 17), (13, 23)]); p.line([(6, 15), (17, 26)], 4)
+symbol_png('dates', symbol(16, (150, 82, 48), dates)); symbol_png('honeyed_dates', symbol(16, (236, 166, 62), dates)); symbol_png('sun_spice', symbol(16, (236, 112, 48), spice)); symbol_png('scorpion_stinger', symbol(16, (244, 170, 70), stinger))
+k = symbol(16, (104, 80, 92), lambda p: p.line([(3, 29), (12, 20)], 4)); k.alpha_composite(symbol(16, (170, 220, 110), blade)); symbol_png('venom_blade', k)
+for n, c, dots in (('giant_scorpion_spawn_egg', (92, 72, 86), (244, 170, 70, 255)), ('scorpling_spawn_egg', (150, 116, 110), (244, 170, 70, 255)), ('cyclops_spawn_egg', (206, 152, 120), (84, 56, 44, 255)), ('townsfolk_spawn_egg', (252, 244, 230), (232, 92, 120, 255))):
     e = symbol(16, c, egg); [e.putpixel(q, dots) for q in ((6, 5), (9, 4), (7, 9), (10, 11), (5, 11))]; symbol_png(n, e)
 
 # ---------------------------------------------------------------- blockstates, models, items
 g = 'godborn:block/'
 def cube(n): js(f'{A}/models/block/{n}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': g + n}}); js(f'{A}/blockstates/{n}.json', {'variants': {'': {'model': g + n}}})
-PLAIN = ['plaster', 'scorched_plaster', 'fieldstone', 'paving', 'frieze']
-for n in ['marble', 'marble_bricks', 'roof_tiles'] + PLAIN: cube(n)
+PLAIN = ['desert_plaster', 'desert_brick', 'plaster', 'scorched_plaster', 'fieldstone', 'paving', 'frieze']
+for n in ['marble', 'marble_bricks', 'roof_tiles', 'teal_tiles'] + PLAIN: cube(n)
 def stairs(n, tex):
     for suf, par in (('', 'stairs'), ('_inner', 'inner_stairs'), ('_outer', 'outer_stairs')):
         js(f'{A}/models/block/{n}{suf}.json', {'parent': 'minecraft:block/' + par, 'textures': {k: g + tex for k in ('bottom', 'top', 'side')}})
@@ -160,7 +166,7 @@ def stairs(n, tex):
 def slab(n, full):
     for suf in ('', '_top'): js(f'{A}/models/block/{n}{suf}.json', {'parent': 'minecraft:block/slab' + suf, 'textures': {k: g + full for k in ('bottom', 'top', 'side')}})
     js(f'{A}/blockstates/{n}.json', {'variants': {'type=bottom': {'model': g + n}, 'type=top': {'model': g + n + '_top'}, 'type=double': {'model': g + full}}})
-stairs('marble_stairs', 'marble'); stairs('roof_tile_stairs', 'roof_tiles'); slab('marble_slab', 'marble'); slab('roof_tile_slab', 'roof_tiles'); slab('paving_slab', 'paving')
+stairs('marble_stairs', 'marble'); stairs('roof_tile_stairs', 'roof_tiles'); slab('marble_slab', 'marble'); slab('roof_tile_slab', 'roof_tiles'); slab('paving_slab', 'paving'); slab('teal_tile_slab', 'teal_tiles')
 for suf in ('', '_horizontal'): js(f'{A}/models/block/marble_pillar{suf}.json', {'parent': 'minecraft:block/cube_column' + suf, 'textures': {'end': g + 'marble_pillar_top', 'side': g + 'marble_pillar_side'}})
 js(f'{A}/blockstates/marble_pillar.json', {'variants': {'axis=y': {'model': g + 'marble_pillar'}, 'axis=z': {'model': g + 'marble_pillar_horizontal', 'x': 90}, 'axis=x': {'model': g + 'marble_pillar_horizontal', 'x': 90, 'y': 90}}})
 def el(a, b, side, uv, top='#top'):
@@ -175,7 +181,7 @@ def part(a, b, tex, front=None, uv=None):
     f = {k: {'texture': tex} for k in ('north', 'south', 'east', 'west', 'up', 'down')}
     if front: f['south'] = {'texture': front, 'uv': uv or [0, 0, 16, 16]}
     return {'from': a, 'to': b, 'faces': f}
-SHOPS = ['bakery', 'olive_press', 'winery', 'mill', 'beekeeper', 'stable']
+SHOPS = ['bakery', 'olive_press', 'winery', 'mill', 'beekeeper', 'stable', 'caravan', 'spice', 'glass', 'dye']
 for n in SHOPS:
     js(f'{A}/models/block/{n}_sign.json', {'parent': 'minecraft:block/block', 'textures': {'front': g + n + '_sign', 'wood': g + 'wood', 'particle': g + 'wood'},
         'elements': [part([0, 0, 0.5], [16, 16, 2], '#wood', '#front')]})
@@ -193,17 +199,17 @@ js(f'{A}/models/block/notice_board.json', {'parent': 'minecraft:block/block', 't
     part([-6, 0, 7], [-4, 26, 9], '#wood'), part([20, 0, 7], [22, 26, 9], '#wood'), part([-6, 8, 7.5], [22, 24, 8.5], '#wood', '#front'), part([-8, 25, 4], [24, 27, 12], '#roof'), part([-8, 27, 6], [24, 29, 10], '#roof')]})
 js(f'{A}/blockstates/notice_board.json', {'variants': {f'facing={f}': turned('notice_board', f) for f in TURN}})
 TOWN = [n + '_sign' for n in SHOPS] + ['patron_banner', 'patron_statue', 'notice_board']
-FOOD = ['olives', 'olive_oil', 'wine', 'baklava', 'heros_loaf']
-blocks = ['altar', 'marble', 'marble_bricks', 'marble_pillar', 'marble_stairs', 'marble_slab', 'roof_tiles', 'roof_tile_stairs', 'roof_tile_slab', 'paving_slab'] + PLAIN + TOWN
+FOOD = ['olives', 'olive_oil', 'wine', 'baklava', 'heros_loaf', 'dates', 'honeyed_dates', 'sun_spice']
+blocks = ['altar', 'marble', 'marble_bricks', 'marble_pillar', 'marble_stairs', 'marble_slab', 'roof_tiles', 'roof_tile_stairs', 'roof_tile_slab', 'paving_slab', 'teal_tiles', 'teal_tile_slab'] + PLAIN + TOWN
 for n in blocks: js(f'{A}/items/{n}.json', {'model': {'type': 'minecraft:model', 'model': g + n + ('_athena' if n.startswith('patron') else '')}})
-ITEMS = ['bull_idol', 'minotaur_horn', 'minotaur_spawn_egg', 'labrys', 'cyclops_eye', 'cyclops_spawn_egg', 'townsfolk_spawn_egg'] + FOOD
+ITEMS = ['bull_idol', 'minotaur_horn', 'minotaur_spawn_egg', 'labrys', 'cyclops_eye', 'cyclops_spawn_egg', 'townsfolk_spawn_egg', 'scorpion_stinger', 'venom_blade', 'giant_scorpion_spawn_egg', 'scorpling_spawn_egg'] + FOOD
 for n in ITEMS:
     js(f'{A}/items/{n}.json', {'model': {'type': 'minecraft:model', 'model': 'godborn:item/' + n}})
-    js(f'{A}/models/item/{n}.json', {'parent': 'minecraft:item/' + ('handheld' if n == 'labrys' else 'generated'), 'textures': {'layer0': 'godborn:item/' + n}})
+    js(f'{A}/models/item/{n}.json', {'parent': 'minecraft:item/' + ('handheld' if n in ('labrys', 'venom_blade') else 'generated'), 'textures': {'layer0': 'godborn:item/' + n}})
 title = lambda n: n.replace('_', ' ').title()
 lang = {f'block.godborn.{n}': title(n) for n in blocks}
 lang.update({f'item.godborn.{n}': title(n) for n in ITEMS})
-lang.update({'block.godborn.altar': 'Altar of the Gods', 'entity.godborn.minotaur': 'The Minotaur', 'entity.godborn.cyclops': 'The Cyclops', 'entity.godborn.townsfolk': 'Townsperson', 'item.godborn.heros_loaf': "Hero's Loaf", 'item.godborn.cyclops_eye': "Cyclops' Eye", 'itemGroup.godborn': 'Godborn', 'key.category.godborn.godborn': 'Godborn',
+lang.update({'block.godborn.altar': 'Altar of the Gods', 'entity.godborn.minotaur': 'The Minotaur', 'entity.godborn.cyclops': 'The Cyclops', 'entity.godborn.townsfolk': 'Townsperson', 'entity.godborn.giant_scorpion': 'The Giant Scorpion', 'entity.godborn.scorpling': 'Scorpling', 'item.godborn.heros_loaf': "Hero's Loaf", 'item.godborn.cyclops_eye': "Cyclops' Eye", 'itemGroup.godborn': 'Godborn', 'key.category.godborn.godborn': 'Godborn',
              'key.godborn.menu': 'Godborn Menu', 'key.godborn.power_1': 'First Power', 'key.godborn.power_2': 'Second Power'})
 js(f'{A}/lang/en_us.json', lang)
 
@@ -215,8 +221,8 @@ shaped('marble_bricks', ['##', '##'], {'#': gb + 'marble'}, 4)
 shaped('marble_pillar', ['#', '#'], {'#': gb + 'marble'}, 2)
 shaped('roof_tiles', ['TTT', 'TBT', 'TTT'], {'T': it + 'terracotta', 'B': it + 'brick'}, 8)
 for n, m in (('marble_stairs', 'marble'), ('roof_tile_stairs', 'roof_tiles')): shaped(n, ['#  ', '## ', '###'], {'#': gb + m}, 4)
-for n, m in (('marble_slab', 'marble'), ('roof_tile_slab', 'roof_tiles'), ('paving_slab', 'paving')): shaped(n, ['###'], {'#': gb + m}, 6)
-for n, m, c in (('marble_bricks', 'marble', 1), ('marble_pillar', 'marble', 1), ('marble_stairs', 'marble', 1), ('marble_slab', 'marble', 2), ('roof_tile_stairs', 'roof_tiles', 1), ('roof_tile_slab', 'roof_tiles', 2), ('paving_slab', 'paving', 2)):
+for n, m in (('marble_slab', 'marble'), ('roof_tile_slab', 'roof_tiles'), ('paving_slab', 'paving'), ('teal_tile_slab', 'teal_tiles')): shaped(n, ['###'], {'#': gb + m}, 6)
+for n, m, c in (('marble_bricks', 'marble', 1), ('marble_pillar', 'marble', 1), ('marble_stairs', 'marble', 1), ('marble_slab', 'marble', 2), ('roof_tile_stairs', 'roof_tiles', 1), ('roof_tile_slab', 'roof_tiles', 2), ('paving_slab', 'paving', 2), ('teal_tile_slab', 'teal_tiles', 2)):
     js(f'{D}/recipe/{n}_stonecutting.json', {'type': it + 'stonecutting', 'ingredient': gb + m, 'result': {'count': c, 'id': gb + n}})
 shaped('altar', ['GFG', ' Q ', 'QQQ'], {'G': it + 'gold_ingot', 'F': it + 'flint_and_steel', 'Q': [gb + 'marble', gb + 'marble_bricks', it + 'quartz_block']}, 1, 'misc')
 shaped('bull_idol', ['B B', 'GLG', ' G '], {'B': it + 'bone', 'G': it + 'gold_ingot', 'L': it + 'leather'}, 1, 'misc')
@@ -233,7 +239,7 @@ js(f'{D}/loot_table/chests/labyrinth.json', {'type': it + 'chest', 'pools': [{'r
     item(it + 'gold_ingot', 20, 2, 6), item(it + 'bread', 15, 2, 5), item(it + 'honey_bottle', 10, 1, 3), item(it + 'arrow', 15, 6, 16), item(it + 'golden_apple', 8), item(it + 'diamond', 6, 1, 3),
     item(it + 'emerald', 10, 2, 5), item(it + 'bone', 12, 2, 6), item(it + 'book', 8, 1, 3), item(gb + 'bull_idol', 5)]}]})
 js(f'{MC}/tags/block/mineable/pickaxe.json', {'values': [gb + n for n in blocks if n not in TOWN or n == 'patron_statue']}); js(f'{MC}/tags/block/mineable/axe.json', {'values': [gb + n for n in TOWN if n != 'patron_statue']})
-js(f'{MC}/tags/block/stairs.json', {'values': [gb + 'marble_stairs', gb + 'roof_tile_stairs']}); js(f'{MC}/tags/block/slabs.json', {'values': [gb + 'marble_slab', gb + 'roof_tile_slab', gb + 'paving_slab']})
+js(f'{MC}/tags/block/stairs.json', {'values': [gb + 'marble_stairs', gb + 'roof_tile_stairs']}); js(f'{MC}/tags/block/slabs.json', {'values': [gb + 'marble_slab', gb + 'roof_tile_slab', gb + 'paving_slab', gb + 'teal_tile_slab']})
 js(f'{MC}/tags/item/axes.json', {'values': [gb + 'labrys']})
 js(f'{D}/worldgen/structure/labyrinth.json', {'type': gb + 'labyrinth', 'biomes': '#minecraft:is_overworld', 'spawn_overrides': {'monster': {'bounding_box': 'piece', 'spawns': []}}, 'step': 'surface_structures', 'terrain_adaptation': 'beard_thin'})
 js(f'{D}/worldgen/structure_set/labyrinths.json', {'placement': {'type': it + 'random_spread', 'salt': 49120773, 'separation': 12, 'spacing': 32}, 'structures': [{'structure': gb + 'labyrinth', 'weight': 1}]})
@@ -242,9 +248,10 @@ js(f'{D}/worldgen/structure_set/labyrinths.json', {'placement': {'type': it + 'r
 q = lambda n: it + n
 def many(n, pat, key, count=1): shaped(n, pat, key, count)
 many('plaster', ['CCC', 'CSC', 'CCC'], {'C': q('calcite'), 'S': q('sand')}, 8); many('fieldstone', ['CS', 'SC'], {'C': q('cobblestone'), 'S': q('sandstone')}, 4); many('paving', ['##', '##'], {'#': gb + 'fieldstone'}, 4)
+many('desert_plaster', ['SSS', 'SCS', 'SSS'], {'C': q('calcite'), 'S': q('sand')}, 8); many('desert_brick', ['CS', 'SC'], {'C': q('terracotta'), 'S': q('sandstone')}, 4); many('teal_tiles', ['TTT', 'TDT', 'TTT'], {'T': gb + 'roof_tiles', 'D': q('cyan_dye')}, 8)
 many('frieze', ['BOB', 'MMM'], {'B': q('blue_dye'), 'O': q('orange_dye'), 'M': gb + 'marble'}, 3)
 many('patron_banner', ['GGG', 'WWW', 'WWW'], {'G': q('gold_nugget'), 'W': q('blue_wool')}); many('patron_statue', [' G ', 'GGG', ' M '], {'G': q('gold_block'), 'M': gb + 'marble'}); many('notice_board', ['PPP', 'PBP', 'S S'], {'P': '#minecraft:planks', 'B': q('paper'), 'S': q('stick')})
-for n, x in zip(SHOPS, ('bread', 'bowl', 'sweet_berries', 'wheat', 'honeycomb', 'leather')): many(n + '_sign', ['SSS', 'PXP', 'PPP'], {'S': q('stick'), 'P': '#minecraft:planks', 'X': q(x)})
+for n, x in zip(SHOPS, ('bread', 'bowl', 'sweet_berries', 'wheat', 'honeycomb', 'leather', 'saddle', 'sugar', 'glass', 'red_dye')): many(n + '_sign', ['SSS', 'PXP', 'PPP'], {'S': q('stick'), 'P': '#minecraft:planks', 'X': q(x)})
 def chest(n, lo, hi, entries): js(f'{D}/loot_table/chests/{n}.json', {'type': q('chest'), 'pools': [{'rolls': {'type': q('uniform'), 'min': lo, 'max': hi}, 'entries': entries}]})
 chest('town', 3, 6, [item(q('bread'), 15, 1, 4), item(q('emerald'), 8, 1, 3), item(gb + 'olives', 15, 2, 6), item(q('apple'), 10, 1, 4), item(q('string'), 8, 1, 4), item(q('gold_nugget'), 8, 2, 8), item(q('book'), 5), item(q('leather'), 6, 1, 3)])
 chest('temple', 4, 7, [item(q('gold_ingot'), 12, 1, 5), item(q('emerald'), 10, 2, 5), item(q('honey_bottle'), 10, 1, 3), item(gb + 'wine', 6), item(q('golden_apple'), 5), item(q('experience_bottle'), 8, 2, 5), item(q('diamond'), 3, 1, 2), item(gb + 'bull_idol', 2)])
@@ -253,8 +260,15 @@ chest('olive_press', 3, 5, [item(gb + 'olives', 15, 4, 12), item(gb + 'olive_oil
 chest('winery', 3, 5, [item(q('sweet_berries'), 15, 4, 12), item(gb + 'wine', 6, 1, 2), item(q('glass_bottle'), 10, 2, 5)])
 chest('granary', 3, 6, [item(q('wheat'), 15, 8, 24), item(q('wheat_seeds'), 12, 6, 16), item(q('hay_block'), 6, 1, 3), item(q('bread'), 6, 1, 3)])
 js(f'{D}/loot_table/entities/cyclops.json', {'type': q('entity'), 'pools': [{'rolls': 1, 'entries': [item(gb + 'cyclops_eye')]}, {'rolls': 1, 'entries': [item(q('emerald'), 1, 8, 16)]}, {'rolls': 1, 'entries': [item(q('mutton'), 1, 3, 7)]}, {'rolls': 1, 'entries': [item(q('golden_apple'), 1, 1, 2)]}]})
-biomes = [q(b) for b in ('plains', 'sunflower_plains', 'meadow')]
-for n, ruined in (('olive_hills', False), ('olive_hills_ruined', True)):
-    js(f'{D}/worldgen/structure/{n}.json', {'type': gb + 'town', 'town': 'olive_hills', 'ruined': ruined, 'biomes': biomes, 'spawn_overrides': {} if ruined else {'monster': {'bounding_box': 'piece', 'spawns': []}}, 'step': 'surface_structures', 'terrain_adaptation': 'beard_thin'})
+chest('caravan', 3, 6, [item(gb + 'dates', 15, 3, 8), item(q('leather'), 10, 2, 5), item(q('string'), 10, 2, 6), item(q('saddle'), 3), item(q('emerald'), 8, 2, 5), item(gb + 'sun_spice', 5, 1, 2), item(q('gold_ingot'), 6, 1, 4), item(q('compass'), 3)])
+chest('glassworks', 3, 5, [item(q('sand'), 12, 6, 16), item(q('glass'), 15, 4, 12), item(q('glass_bottle'), 10, 2, 6), item(q('tinted_glass'), 4, 1, 4), item(q('spyglass'), 2)])
+chest('dye_works', 3, 6, [item(q(c + '_dye'), 10, 3, 8) for c in ('red', 'yellow', 'blue', 'cyan', 'purple', 'orange')] + [item(q('string'), 8, 2, 6)])
+chest('spice_market', 3, 5, [item(gb + 'sun_spice', 10, 1, 3), item(gb + 'dates', 15, 3, 8), item(gb + 'honeyed_dates', 6, 1, 2), item(q('emerald'), 6, 1, 3), item(q('sugar'), 10, 3, 8)])
+js(f'{D}/loot_table/entities/giant_scorpion.json', {'type': q('entity'), 'pools': [{'rolls': 1, 'entries': [item(gb + 'scorpion_stinger')]}, {'rolls': 1, 'entries': [item(gb + 'venom_blade')]}, {'rolls': 1, 'entries': [item(q('emerald'), 1, 10, 20)]}, {'rolls': 1, 'entries': [item(q('golden_apple'), 1, 1, 2)]}]})
+js(f'{D}/loot_table/entities/scorpling.json', {'type': q('entity'), 'pools': [{'rolls': 1, 'entries': [item(q('spider_eye'), 1, 1, 1), item(q('emerald'), 1, 1, 1), {'type': q('empty'), 'weight': 2}]}]})
+LANDS = {'olive_hills': ('plains', 'sunflower_plains', 'meadow'), 'oasis_town': ('desert',)}
+for town, lands in LANDS.items():
+    for ruined in (False, True):
+        js(f"{D}/worldgen/structure/{town}{'_ruined' if ruined else ''}.json", {'type': gb + 'town', 'town': town, 'ruined': ruined, 'biomes': [q(b) for b in lands], 'spawn_overrides': {} if ruined else {'monster': {'bounding_box': 'piece', 'spawns': []}}, 'step': 'surface_structures', 'terrain_adaptation': 'beard_thin'})
 js(f'{D}/worldgen/structure_set/towns.json', {'placement': {'type': q('random_spread'), 'salt': 73190264, 'separation': 20, 'spacing': 44, 'exclusion_zone': {'chunk_count': 10, 'other_set': q('villages')}},
-    'structures': [{'structure': gb + 'olive_hills', 'weight': 3}, {'structure': gb + 'olive_hills_ruined', 'weight': 2}]})
+    'structures': [{'structure': gb + t + x, 'weight': w} for t in LANDS for x, w in (('', 3), ('_ruined', 2))]})

@@ -37,6 +37,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.ItemCost;
@@ -55,7 +56,8 @@ public class Townsfolk extends AbstractVillager {
 
     public enum Job {
         RESIDENT("Townsperson"), FARMER("Farmer"), BAKER("Baker"), OLIVE_PRESSER("Olive Presser"), VINTNER("Winemaker"), MILLER("Miller"),
-        BEEKEEPER("Beekeeper"), HORSE_TRADER("Horse Trader");
+        BEEKEEPER("Beekeeper"), HORSE_TRADER("Horse Trader"),
+        CARAVAN_MASTER("Caravan Master"), SPICE_MERCHANT("Spice Merchant"), GLASSBLOWER("Glassblower"), DYER("Dyer");
 
         public final String title;
         Job(String title) { this.title = title; }
@@ -112,6 +114,9 @@ public class Townsfolk extends AbstractVillager {
             case "horse" -> EntityTypes.HORSE.create(world, EntitySpawnReason.STRUCTURE);
             case "sheep" -> EntityTypes.SHEEP.create(world, EntitySpawnReason.STRUCTURE);
             case "bee" -> EntityTypes.BEE.create(world, EntitySpawnReason.STRUCTURE);
+            case "camel" -> EntityTypes.CAMEL.create(world, EntitySpawnReason.STRUCTURE);
+            case "giant_scorpion" -> Content.GIANT_SCORPION.get().create(world, EntitySpawnReason.STRUCTURE);
+            case "scorpling" -> Content.SCORPLING.get().create(world, EntitySpawnReason.STRUCTURE);
             case "cyclops" -> Content.CYCLOPS.get().create(world, EntitySpawnReason.STRUCTURE);
             default -> Content.TOWNSFOLK.get().create(world, EntitySpawnReason.STRUCTURE);
         };
@@ -123,7 +128,7 @@ public class Townsfolk extends AbstractVillager {
             folk.setHomeTo(at, folk.job == Job.RESIDENT || folk.job == Job.FARMER ? 24 : 5);      // shopkeepers stay by their shop
             if (folk.job != Job.RESIDENT) folk.setCustomName(Component.literal(folk.job.title));
         }
-        if (mob instanceof Cyclops cyclops) cyclops.guard(center);
+        if (mob instanceof Guardian boss) boss.guard(center);
         mob.setPersistenceRequired();
         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), EntitySpawnReason.STRUCTURE, null);
         level.addFreshEntityWithPassengers(mob);
@@ -143,6 +148,10 @@ public class Townsfolk extends AbstractVillager {
             case MILLER -> List.of(buy(Items.WHEAT, 18, 1), buy(Items.HAY_BLOCK, 2, 1), sell(Items.BONE_MEAL, 8, 1), sell(Items.WHEAT_SEEDS, 16, 1));
             case BEEKEEPER -> List.of(buy(Items.POPPY, 12, 1), sell(Items.HONEY_BOTTLE, 2, 1), sell(Items.HONEYCOMB, 4, 1), sell(Content.BAKLAVA.get(), 2, 3), sell(Items.BEE_NEST, 1, 12));
             case HORSE_TRADER -> List.of(buy(Items.LEATHER, 6, 1), sell(Items.GOLDEN_CARROT, 3, 1), sell(Items.SADDLE, 1, 6), sell(Items.IRON_HORSE_ARMOR, 1, 8), sell(Items.HORSE_SPAWN_EGG, 1, 16));
+            case CARAVAN_MASTER -> List.of(buy(Items.LEATHER, 6, 1), sell(Content.DATES.get(), 6, 1), sell(Items.LEAD, 2, 1), sell(Items.SADDLE, 1, 6), sell(Items.NAME_TAG, 1, 8), sell(Items.CAMEL_SPAWN_EGG, 1, 16));
+            case SPICE_MERCHANT -> List.of(buy(Items.SUGAR, 16, 1), buy(Items.CACTUS, 12, 1), sell(Content.HONEYED_DATES.get(), 2, 3), sell(Content.SUN_SPICE.get(), 1, 4));
+            case GLASSBLOWER -> List.of(buy(Items.SAND, 24, 1), sell(Items.GLASS, 12, 1), sell(Items.GLASS_BOTTLE, 6, 1), sell(Items.STAINED_GLASS.pick(DyeColor.CYAN), 8, 1), sell(Items.STAINED_GLASS.pick(DyeColor.ORANGE), 8, 1), sell(Items.SPYGLASS, 1, 4));
+            case DYER -> List.of(buy(Items.STRING, 14, 1), sell(Items.DYE.pick(DyeColor.RED), 6, 1), sell(Items.DYE.pick(DyeColor.BLUE), 6, 1), sell(Items.DYE.pick(DyeColor.PURPLE), 6, 1), sell(Items.DYE.pick(DyeColor.CYAN), 6, 1), sell(Items.WOOL.pick(DyeColor.YELLOW), 8, 2));
             case FARMER -> List.of(buy(Items.BONE_MEAL, 16, 1), sell(Items.WHEAT, 12, 1), sell(Items.CARROT, 10, 1));
             case RESIDENT -> List.of();
         };
@@ -182,7 +191,7 @@ public class Townsfolk extends AbstractVillager {
             case 0 -> "\"" + god.title + " watches over our town.\"";
             case 1 -> "\"Check the notice board in the square. Something's been out there at night.\"";
             case 2 -> parent == null ? "\"You have the look of someone important.\"" : "\"They say you're a child of " + parent.title + ". Is it true?\"";
-            default -> "\"A cyclops burned a town just like ours. Nobody's been brave enough to take it back.\"";
+            default -> "\"A monster took over a town just like ours. Nobody's been brave enough to take it back.\"";
         };
     }
 

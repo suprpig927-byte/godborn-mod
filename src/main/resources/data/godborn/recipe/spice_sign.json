@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "minecraft:stick",
+    "P": "#minecraft:planks",
+    "X": "minecraft:sugar"
+  },
+  "pattern": [
+    "SSS",
+    "PXP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:spice_sign"
+  }
+}

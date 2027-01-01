@@ -55,7 +55,7 @@ public class AltarBlock extends Block {
     }
 
     public static int value(God god, ItemStack stack) {
-        if (stack.is(Content.MINOTAUR_HORN.get()) || stack.is(Content.CYCLOPS_EYE.get())) return 150;
+        if (stack.is(Content.MINOTAUR_HORN.get()) || stack.is(Content.CYCLOPS_EYE.get()) || stack.is(Content.SCORPION_STINGER.get())) return 150;
         return Math.max(OFFERINGS.getOrDefault(stack.getItem(), 0), favorites(god).getOrDefault(stack.getItem(), 0));
     }
 

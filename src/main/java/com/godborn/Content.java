@@ -73,6 +73,10 @@ public final class Content {
     public static final DeferredBlock<Block> ROOF_TILES = stone("roof_tiles", MapColor.COLOR_ORANGE);
     public static final DeferredBlock<StairBlock> ROOF_TILE_STAIRS = stairs("roof_tile_stairs", ROOF_TILES, MapColor.COLOR_ORANGE);
     public static final DeferredBlock<SlabBlock> ROOF_TILE_SLAB = slab("roof_tile_slab", MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<Block> TEAL_TILES = stone("teal_tiles", MapColor.COLOR_CYAN);
+    public static final DeferredBlock<SlabBlock> TEAL_TILE_SLAB = slab("teal_tile_slab", MapColor.COLOR_CYAN);
+    public static final DeferredBlock<Block> DESERT_PLASTER = stone("desert_plaster", MapColor.SAND);
+    public static final DeferredBlock<Block> DESERT_BRICK = stone("desert_brick", MapColor.SAND);
     public static final DeferredBlock<Block> PLASTER = stone("plaster", MapColor.TERRACOTTA_WHITE);
     public static final DeferredBlock<Block> SCORCHED_PLASTER = stone("scorched_plaster", MapColor.TERRACOTTA_GRAY);
     public static final DeferredBlock<Block> FIELDSTONE = stone("fieldstone", MapColor.SAND);
@@ -80,7 +84,7 @@ public final class Content {
     public static final DeferredBlock<SlabBlock> PAVING_SLAB = slab("paving_slab", MapColor.SAND);
     public static final DeferredBlock<Block> FRIEZE = stone("frieze", MapColor.QUARTZ);
 
-    public static final List<String> SHOPS = List.of("bakery", "olive_press", "winery", "mill", "beekeeper", "stable");
+    public static final List<String> SHOPS = List.of("bakery", "olive_press", "winery", "mill", "beekeeper", "stable", "caravan", "spice", "glass", "dye");
     public static final List<DeferredBlock<TownBlocks.Facing>> SIGNS = SHOPS.stream().map(s -> town(s + "_sign", p -> new TownBlocks.Facing(p, true), MapColor.WOOD)).toList();
     public static final DeferredBlock<TownBlocks.OfGod> PATRON_BANNER = town("patron_banner", p -> new TownBlocks.OfGod(p, false), MapColor.COLOR_BLUE);
     public static final DeferredBlock<TownBlocks.OfGod> PATRON_STATUE = town("patron_statue", p -> new TownBlocks.OfGod(p, true), MapColor.GOLD);
@@ -107,6 +111,10 @@ public final class Content {
 
     public static final DeferredHolder<EntityType<?>, EntityType<Cyclops>> CYCLOPS = ENTITIES.registerEntityType("cyclops", Cyclops::new,
             MobCategory.MONSTER, b -> b.sized(0.8f, 2.05f).eyeHeight(1.78f).clientTrackingRange(12));
+    public static final DeferredHolder<EntityType<?>, EntityType<GiantScorpion>> GIANT_SCORPION = ENTITIES.registerEntityType("giant_scorpion", GiantScorpion::new,
+            MobCategory.MONSTER, b -> b.sized(0.95f, 0.8f).eyeHeight(0.55f).clientTrackingRange(12));
+    public static final DeferredHolder<EntityType<?>, EntityType<Scorpling>> SCORPLING = ENTITIES.registerEntityType("scorpling", Scorpling::new,
+            MobCategory.MONSTER, b -> b.sized(1f, 0.8f).eyeHeight(0.5f).clientTrackingRange(8));
     public static final DeferredHolder<EntityType<?>, EntityType<Townsfolk>> TOWNSFOLK = ENTITIES.registerEntityType("townsfolk", Townsfolk::new,
             MobCategory.MISC, b -> b.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
 
@@ -130,6 +138,9 @@ public final class Content {
     public static final DeferredItem<Item> WINE = food("wine", 2, 0.4f, true, effect(MobEffects.STRENGTH, 60, 1), effect(MobEffects.NAUSEA, 5, 1));
     public static final DeferredItem<Item> BAKLAVA = food("baklava", 6, 0.8f, false, effect(MobEffects.REGENERATION, 8, 2));
     public static final DeferredItem<Item> HEROS_LOAF = food("heros_loaf", 10, 1f, false, effect(MobEffects.ABSORPTION, 120, 2), effect(MobEffects.RESISTANCE, 60, 1));
+    public static final DeferredItem<Item> DATES = food("dates", 4, 0.5f, false);
+    public static final DeferredItem<Item> HONEYED_DATES = food("honeyed_dates", 6, 0.8f, false, effect(MobEffects.HASTE, 120, 2));
+    public static final DeferredItem<Item> SUN_SPICE = food("sun_spice", 1, 0.2f, false, effect(MobEffects.FIRE_RESISTANCE, 150, 1), effect(MobEffects.SPEED, 30, 1));
 
     // ------------------------------------------------------------------ items
 
@@ -139,6 +150,10 @@ public final class Content {
             p -> p.axe(ToolMaterial.DIAMOND, 7f, -3.1f).rarity(Rarity.EPIC));
     public static final DeferredItem<SpawnEggItem> MINOTAUR_EGG = ITEMS.registerItem("minotaur_spawn_egg", SpawnEggItem::new, p -> p.spawns(MINOTAUR.get()));
 
+    public static final DeferredItem<Item> SCORPION_STINGER = ITEMS.registerSimpleItem("scorpion_stinger", p -> p.rarity(Rarity.RARE));
+    public static final DeferredItem<VenomBlade> VENOM_BLADE = ITEMS.registerItem("venom_blade", VenomBlade::new, p -> p.sword(ToolMaterial.DIAMOND, 3f, -2f).rarity(Rarity.EPIC));
+    public static final DeferredItem<SpawnEggItem> GIANT_SCORPION_EGG = ITEMS.registerItem("giant_scorpion_spawn_egg", SpawnEggItem::new, p -> p.spawns(GIANT_SCORPION.get()));
+    public static final DeferredItem<SpawnEggItem> SCORPLING_EGG = ITEMS.registerItem("scorpling_spawn_egg", SpawnEggItem::new, p -> p.spawns(SCORPLING.get()));
     public static final DeferredItem<Item> CYCLOPS_EYE = ITEMS.registerSimpleItem("cyclops_eye", p -> p.rarity(Rarity.RARE));
     public static final DeferredItem<SpawnEggItem> CYCLOPS_EGG = ITEMS.registerItem("cyclops_spawn_egg", SpawnEggItem::new, p -> p.spawns(CYCLOPS.get()));
     public static final DeferredItem<SpawnEggItem> TOWNSFOLK_EGG = ITEMS.registerItem("townsfolk_spawn_egg", SpawnEggItem::new, p -> p.spawns(TOWNSFOLK.get()));
@@ -149,13 +164,17 @@ public final class Content {
             .icon(() -> ALTAR.get().asItem().getDefaultInstance())
             .displayItems((params, out) -> {
                 for (DeferredBlock<? extends Block> b : List.of(ALTAR, MARBLE, MARBLE_BRICKS, MARBLE_PILLAR, MARBLE_STAIRS, MARBLE_SLAB,
-                        ROOF_TILES, ROOF_TILE_STAIRS, ROOF_TILE_SLAB, PLASTER, SCORCHED_PLASTER, FIELDSTONE, PAVING, FRIEZE, PATRON_STATUE, PATRON_BANNER, NOTICE_BOARD)) out.accept(b.get());
+                        ROOF_TILES, ROOF_TILE_STAIRS, ROOF_TILE_SLAB, PLASTER, SCORCHED_PLASTER, FIELDSTONE, TEAL_TILES, TEAL_TILE_SLAB, DESERT_PLASTER, DESERT_BRICK, PAVING, PAVING_SLAB, FRIEZE, PATRON_STATUE, PATRON_BANNER, NOTICE_BOARD)) out.accept(b.get());
                 for (DeferredBlock<? extends Block> b : SIGNS) out.accept(b.get());
-                for (DeferredItem<Item> f : List.of(OLIVES, OLIVE_OIL, WINE, BAKLAVA, HEROS_LOAF)) out.accept(f.get());
+                for (DeferredItem<Item> f : List.of(OLIVES, OLIVE_OIL, WINE, BAKLAVA, HEROS_LOAF, DATES, HONEYED_DATES, SUN_SPICE)) out.accept(f.get());
                 out.accept(BULL_IDOL.get());
                 out.accept(MINOTAUR_HORN.get());
                 out.accept(LABRYS.get());
                 out.accept(CYCLOPS_EYE.get());
+                out.accept(SCORPION_STINGER.get());
+                out.accept(VENOM_BLADE.get());
+                out.accept(GIANT_SCORPION_EGG.get());
+                out.accept(SCORPLING_EGG.get());
                 out.accept(MINOTAUR_EGG.get());
                 out.accept(CYCLOPS_EGG.get());
                 out.accept(TOWNSFOLK_EGG.get());
@@ -172,6 +191,8 @@ public final class Content {
         bus.addListener((EntityAttributeCreationEvent e) -> {
             e.put(MINOTAUR.get(), Minotaur.createAttributes().build());
             e.put(CYCLOPS.get(), Cyclops.createAttributes().build());
+            e.put(GIANT_SCORPION.get(), GiantScorpion.createAttributes().build());
+            e.put(SCORPLING.get(), Scorpling.createAttributes().build());
             e.put(TOWNSFOLK.get(), Townsfolk.createAttributes().build());
         });
     }

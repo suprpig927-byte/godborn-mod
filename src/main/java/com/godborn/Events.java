@@ -146,7 +146,7 @@ public final class Events {
         LivingEntity dead = e.getEntity();
         if (!(dead.level() instanceof ServerLevel level) || Allies.isAlly(dead)) return;
         Hunt.onKill(level, dead);
-        if (dead instanceof Minotaur || dead instanceof Cyclops) {       // a boss is a team effort
+        if (dead instanceof Minotaur || dead instanceof Guardian) {       // a boss is a team effort
             for (ServerPlayer p : level.players()) if (p.distanceToSqr(dead) < 48 * 48) Progress.addFavor(p, 250);
             return;
         }

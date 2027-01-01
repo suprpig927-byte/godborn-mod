@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "godborn:block/teal_tiles",
+    "top": "godborn:block/teal_tiles",
+    "side": "godborn:block/teal_tiles"
+  }
+}
