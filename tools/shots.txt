@@ -22,8 +22,6 @@ cam 0 6 26 0 3 0
 shot 06_square
 cam -14 6 20 -18 2 5
 shot 07_glass
-cam 46 9 -1 38 5 -10
-shot 08_villa
 goto oasis_town_ruined
 cam 20 50 92 10 0 12
 shot 11_ruin

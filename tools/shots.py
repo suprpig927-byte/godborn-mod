@@ -23,7 +23,7 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=120) as m:
         elif k == 'stage':     # a flat place in the sky with two walls, for filming a fight
             X, Z = int(base[0]), int(base[2]); f = lambda a, b, c, d, e, g, t: m.command(f'fill {X+a} {b} {Z+c} {X+d} {e} {Z+g} {t}')
             m.command(f'tp Dev {X+6} 206 {Z+6}'); time.sleep(3); f(-24, 199, -24, 24, 199, 24, 'minecraft:sandstone'); f(-24, 200, -24, 24, 200, 24, 'minecraft:sand'); f(-24, 201, -24, 24, 206, -24, 'godborn:desert_plaster'); f(-24, 201, -24, -24, 206, 24, 'godborn:desert_plaster')
-            m.command(f'tp @e[type=godborn:{v},limit=1,sort=nearest] {X} 201 {Z}'); print(m.command(f'summon iron_golem {X-6} 201 {Z-8} {{attributes:[{{id:"minecraft:max_health",base:900}},{{id:"minecraft:attack_damage",base:1}},{{id:"minecraft:knockback_resistance",base:0.5}}],Health:900f}}'), flush=True)
+            m.command(f'kill @e[type=godborn:{v}]'); time.sleep(2); m.command(f'summon godborn:{v} {X+4} 201 {Z+4}'); print(m.command(f'summon iron_golem {X-6} 201 {Z-8} {{attributes:[{{id:"minecraft:max_health",base:900}},{{id:"minecraft:attack_damage",base:1}},{{id:"minecraft:knockback_resistance",base:0.5}}],Health:900f}}'), flush=True)
         elif k == 'burst':     # name, count, creature, distance: quick pictures of a fight
             name, n, who, far = v.split(); far = float(far)
             for i in range(int(n)):
