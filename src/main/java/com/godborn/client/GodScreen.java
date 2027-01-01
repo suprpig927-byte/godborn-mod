@@ -52,10 +52,10 @@ public class GodScreen extends Screen {
             g.centeredText(font, god.title, cx + CARD / 2, cy + CARD - 1, god.color);
         }
         int fateY = y + H - 42;
-        if (Draw.in(mx, my, x + 12, fateY, 184, 26)) shown = FATE;
-        Draw.button(g, font, picked.equals(FATE) ? "> Let the Fates decide <" : "Let the Fates decide", x + 12, fateY, 184, 26, true, mx, my);
+        if (Draw.in(mx, my, x + 12, fateY, 196, 26)) shown = FATE;
+        Draw.button(g, font, picked.equals(FATE) ? "> Let the Fates decide <" : "Let the Fates decide", x + 12, fateY, 196, 26, true, mx, my);
 
-        int rx = x + 212, rw = W - 224, ry = y + 30;
+        int rx = x + 224, rw = W - 236, ry = y + 30;
         g.fill(rx - 8, y + 28, rx - 7, y + H - 16, 0x80D47034);
         God god = God.byId(shown).orElse(null);
         if (god != null) {
@@ -84,8 +84,8 @@ public class GodScreen extends Screen {
             if (Draw.in(mx, my, cardX(i), cardY(i), CARD, CARD + 12)) picked = God.values()[i].id();
         }
         int fateY = top() + H - 42;
-        if (Draw.in(mx, my, left() + 12, fateY, 184, 26)) picked = FATE;
-        if (!picked.isEmpty() && Draw.in(mx, my, left() + 212, fateY, W - 224, 26)) {
+        if (Draw.in(mx, my, left() + 12, fateY, 196, 26)) picked = FATE;
+        if (!picked.isEmpty() && Draw.in(mx, my, left() + 224, fateY, W - 236, 26)) {
             ClientPacketDistributor.sendToServer(new Net.MenuAction(Net.MenuAction.CHOOSE, picked));
         }
         return true;

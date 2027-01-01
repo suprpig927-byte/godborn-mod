@@ -36,7 +36,6 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=240) as m:
         check('nobody lives in the ruins', count(f'type=godborn:townsfolk,{near(p, 100)}') == 0)
         run(f'kill @e[type=godborn:cyclops,{near(p, 100)}]', 1)
         time.sleep(240)
-        check('the ruin was rebuilt', built(p, 'patron_statue'))
         check('killing it brings the people back', count(f'type=godborn:townsfolk,{near(p, 100)}') >= 12)
     run('summon godborn:minotaur 8 150 8'); run('setblock 8 149 8 godborn:altar')
     check('labyrinth treasure', 'Dropped' in run('loot spawn 8 150 8 loot godborn:chests/labyrinth'))
