@@ -36,6 +36,7 @@ public final class Events {
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (!(e.getEntity() instanceof ServerPlayer p)) return;
             Powers.forget(p);
+            Gifts.forget(p);
             TownData.forget(p);
         });
         bus.addListener(Events::onPlayerTick);
@@ -48,10 +49,12 @@ public final class Events {
         bus.addListener(Events::onDamage);
         bus.addListener(Events::onHeal);
         bus.addListener(Events::onFall);
+        bus.addListener(net.neoforged.bus.api.EventPriority.HIGH, Gifts::onDeath);
         bus.addListener(Events::onDeath);
         bus.addListener(Allies::onTarget);
+        bus.addListener(Gifts::onTarget);
         bus.addListener(Allies::onJoin);
-        bus.addListener((ServerStoppingEvent e) -> Allies.clear());
+        bus.addListener((ServerStoppingEvent e) -> { Allies.clear(); Gifts.clear(); });
         bus.addListener(GreekVillages::onServerStart);
         bus.addListener(GodbornCommand::register);
     }
@@ -66,6 +69,7 @@ public final class Events {
         God god = d.parent();
         if (god == null) return;
         Powers.tick(p);
+        Gifts.tick(p, d);
         if (p.tickCount % 20 == 0) {
             Level level = p.level();
             switch (god) {
@@ -104,6 +108,8 @@ public final class Events {
                 if (d.is(God.ATHENA)) amount *= 0.9f;
                 if (d.is(God.ARES)) amount *= 1f + 0.4f * (1f - attacker.getHealth() / attacker.getMaxHealth());
             }
+            amount = Gifts.strike(attacker, victim, amount);
+            Gifts.attacked(attacker);
             if (victim.getMaxHealth() >= 40) amount *= 1f + 0.1f * d.rank(Skill.MONSTER_SLAYER);
         }
 
@@ -120,7 +126,7 @@ public final class Events {
                 return;
             }
             if (d.is(God.ATHENA)) {
-                amount *= 0.88f;
+                amount *= Gifts.held(p) == Gift.GORGON_AEGIS ? 0.7f : 0.88f;
                 if (d.buffUntil() > p.level().getGameTime()) {
                     amount *= 0.5f;
                     if (!Powers.powerDamage && source.getEntity() instanceof LivingEntity by && by != p) Powers.hurt(p, by, amount * 0.6f);
@@ -138,13 +144,13 @@ public final class Events {
 
     private static void onFall(LivingFallEvent e) {
         if (!(e.getEntity() instanceof ServerPlayer p)) return;
-        if (Powers.softLanding(p)) e.setDamageMultiplier(0f);
+        if (Powers.softLanding(p) || Gifts.held(p) == Gift.WARBRINGER && GodData.of(p).is(God.ARES) || Gifts.relic(p, Gift.STORM_FEATHER)) e.setDamageMultiplier(0f);
         else e.setDamageMultiplier(e.getDamageMultiplier() * (1f - 0.25f * GodData.of(p).rank(Skill.WINGED_SANDALS)));
     }
 
     private static void onDeath(LivingDeathEvent e) {
         LivingEntity dead = e.getEntity();
-        if (!(dead.level() instanceof ServerLevel level) || Allies.isAlly(dead)) return;
+        if (e.isCanceled() || !(dead.level() instanceof ServerLevel level) || Allies.isAlly(dead)) return;
         Hunt.onKill(level, dead);
         if (dead instanceof Minotaur || dead instanceof Guardian) {       // a boss is a team effort
             for (ServerPlayer p : level.players()) if (p.distanceToSqr(dead) < 48 * 48) Progress.addFavor(p, 250);

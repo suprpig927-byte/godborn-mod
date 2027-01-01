@@ -31,6 +31,7 @@ public final class Progress {
 
     public static void claim(ServerPlayer p, God god) {
         GodData.of(p).withGod(god).save(p);
+        p.setData(Gifts.GIVEN, 0);
         applyStats(p);
         p.level().getServer().getPlayerList().broadcastSystemMessage(Component.empty().append(p.getDisplayName())
                 .append(Component.literal(" has been claimed by ").withStyle(ChatFormatting.GRAY))

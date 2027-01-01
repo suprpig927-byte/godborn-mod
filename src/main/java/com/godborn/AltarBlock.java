@@ -54,8 +54,11 @@ public class AltarBlock extends Block {
         };
     }
 
+    /** Proof that you've beaten a great beast. */
+    private static boolean trophy(ItemStack stack) { return stack.is(Content.MINOTAUR_HORN.get()) || stack.is(Content.CYCLOPS_EYE.get()) || stack.is(Content.SCORPION_STINGER.get()); }
+
     public static int value(God god, ItemStack stack) {
-        if (stack.is(Content.MINOTAUR_HORN.get()) || stack.is(Content.CYCLOPS_EYE.get()) || stack.is(Content.SCORPION_STINGER.get())) return 150;
+        if (trophy(stack)) return 150;
         return Math.max(OFFERINGS.getOrDefault(stack.getItem(), 0), favorites(god).getOrDefault(stack.getItem(), 0));
     }
 
@@ -76,7 +79,9 @@ public class AltarBlock extends Block {
             p.sendOverlayMessage(Component.literal(god.title + " has no use for that.").withStyle(ChatFormatting.GRAY));
             return InteractionResult.SUCCESS;
         }
+        boolean trophy = trophy(stack);
         if (!p.isCreative()) stack.shrink(1);
+        if (trophy) Gifts.give(p, god);
         Progress.addFavor(p, value);
         p.sendOverlayMessage(Component.literal(god.title + " accepts your offering. ").append(Component.literal("+" + value + " favor").withStyle(ChatFormatting.GOLD)));
         sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 14, 0.2, 0.2, 0.2, 0.03);
@@ -89,7 +94,7 @@ public class AltarBlock extends Block {
         if (player instanceof ServerPlayer p) {
             God god = GodData.of(p).parent();
             p.sendOverlayMessage(god == null ? Component.literal("The altar is silent. Choose your godly parent first.")
-                    : Component.literal("Hold an offering and right-click. " + god.title + " likes " + hint(god) + "."));
+                    : Component.literal("Hold an offering and right-click. " + god.title + " likes " + hint(god) + ". A great beast's trophy earns a divine gift."));
         }
         return InteractionResult.SUCCESS;
     }

@@ -246,12 +246,12 @@ public final class Powers {
         return e.getType().getCategory() == MobCategory.MONSTER || e instanceof Mob m && m.getTarget() instanceof Player;
     }
 
-    private static List<LivingEntity> near(ServerPlayer p, Vec3 at, double radius) {
+    static List<LivingEntity> near(ServerPlayer p, Vec3 at, double radius) {
         return p.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, radius * 2, radius * 2, radius * 2),
                 e -> canHit(p, e) && e.distanceToSqr(at) <= radius * radius);
     }
 
-    private static List<LivingEntity> cone(ServerPlayer p, double range, double narrow) {
+    static List<LivingEntity> cone(ServerPlayer p, double range, double narrow) {
         List<LivingEntity> out = new ArrayList<>();
         Vec3 eye = p.getEyePosition();
         for (LivingEntity e : near(p, p.position(), range)) {
@@ -261,13 +261,13 @@ public final class Powers {
         return out;
     }
 
-    private static BlockHitResult look(ServerPlayer p, double range) {
+    static BlockHitResult look(ServerPlayer p, double range) {
         Vec3 eye = p.getEyePosition();
         return p.level().clip(new ClipContext(eye, eye.add(p.getLookAngle().scale(range)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p));
     }
 
     /** Where you're looking: the first creature in the way, otherwise the ground. */
-    private static Vec3 aim(ServerPlayer p, double range) {
+    static Vec3 aim(ServerPlayer p, double range) {
         Vec3 eye = p.getEyePosition();
         BlockHitResult wall = look(p, range);
         Vec3 end = wall.getType() == HitResult.Type.MISS ? eye.add(p.getLookAngle().scale(range)) : wall.getLocation();
@@ -337,7 +337,7 @@ public final class Powers {
     }
 
     /** A spray of particles in front of the player. */
-    private static void fan(ServerPlayer p, double range, ParticleOptions type, int perBlock) {
+    static void fan(ServerPlayer p, double range, ParticleOptions type, int perBlock) {
         ServerLevel level = (ServerLevel) p.level();
         for (double d = 1; d <= range; d++) {
             Vec3 at = p.getEyePosition().add(p.getLookAngle().scale(d)).subtract(0, 0.4, 0);
