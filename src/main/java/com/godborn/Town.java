@@ -138,7 +138,7 @@ public final class Town extends Structure {
             for (int[] r : plan.roads) b.addPiece(new Road(new BoundingBox(cx + r[0], middle - 30, cz + r[2], cx + r[1], middle + 30, cz + r[3]), ruined));
             for (Spot s : plan.buildings) {
                 var id = Godborn.id(town + "/" + s.name);
-                Vec3i size = ctx.structureTemplateManager().getOrCreate(id).getSize();
+                Vec3i size = ctx.structureTemplateManager().getOrEmpty(id).getSize();
                 int x = cx + s.x, z = cz + s.z, w = size.getX() - 1, d = size.getZ() - 1;
                 int y = Math.round((ground(ctx, x, z) + ground(ctx, x + w, z) + ground(ctx, x, z + d) + ground(ctx, x + w, z + d) + 2 * ground(ctx, x + w / 2, z + d / 2)) / 6f);
                 b.addPiece(new Building(ctx.structureTemplateManager(), id.toString(), new BlockPos(x, Math.max(y, sea), z), new Info(ruined, seed, god, center, s.people)));

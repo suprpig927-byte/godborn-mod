@@ -71,7 +71,7 @@ public final class TownData extends SavedData {
     /** The town around this spot, or null. */
     static Here at(ServerLevel level, BlockPos pos) {
         StructureStart start = level.structureManager().getStructureWithPieceAt(pos, s -> s.value() instanceof Town);
-        if (!start.isValid() || !(start.getStructure() instanceof Town town)) return null;
+        if (!(start.getStructure() instanceof Town town)) return null;
         for (StructurePiece piece : start.getPieces()) {
             if (piece instanceof Town.Building b) return new Here(town, b.info.god(), b.info.center(), !town.ruined || of(level).saved.contains(b.info.center()));
         }
@@ -100,7 +100,7 @@ public final class TownData extends SavedData {
         TownData data = of(level);
         if (data.saved.contains(center)) return;
         StructureStart start = level.structureManager().getStructureWithPieceAt(center, s -> s.value() instanceof Town t && t.ruined);
-        if (!start.isValid() || !(start.getStructure() instanceof Town town)) return;
+        if (!(start.getStructure() instanceof Town town)) return;
         List<Job> jobs = new ArrayList<>();
         for (StructurePiece piece : start.getPieces()) {
             if (piece instanceof Town.Building b) jobs.add(new Job(b.templatePosition(), b.id(), b.info.people(), b.info.god().id()));
@@ -141,14 +141,14 @@ public final class TownData extends SavedData {
     }
 
     private static boolean ready(ServerLevel level, Job j) {
-        Vec3i size = level.getStructureTemplateManager().getOrCreate(Identifier.parse(j.building)).getSize();
+        Vec3i size = level.getStructureTemplateManager().getOrEmpty(Identifier.parse(j.building)).getSize();
         return level.isLoaded(j.at) && level.isLoaded(j.at.offset(size.getX(), 0, 0)) && level.isLoaded(j.at.offset(0, 0, size.getZ()))
                 && level.isLoaded(j.at.offset(size.getX(), 0, size.getZ()));
     }
 
     private static void build(ServerLevel level, BlockPos center, Job j) {
         God god = God.byId(j.god).orElse(God.ATHENA);
-        var template = level.getStructureTemplateManager().getOrCreate(Identifier.parse(j.building));
+        var template = level.getStructureTemplateManager().getOrEmpty(Identifier.parse(j.building));
         var info = new Town.Info(false, 0, god, center, j.people);
         template.placeInWorld(level, j.at, j.at, info.settings(), level.getRandom(), 2);
         BlockPos middle = j.at.offset(template.getSize().getX() / 2, 2, template.getSize().getZ() / 2);
