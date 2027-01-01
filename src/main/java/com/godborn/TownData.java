@@ -71,7 +71,7 @@ public final class TownData extends SavedData {
     /** The town around this spot, or null. */
     static Here at(ServerLevel level, BlockPos pos) {
         StructureStart start = level.structureManager().getStructureWithPieceAt(pos, s -> s.value() instanceof Town);
-        if (!(start.getStructure() instanceof Town town)) return null;
+        if (start == null || !(start.getStructure() instanceof Town town)) return null;
         for (StructurePiece piece : start.getPieces()) {
             if (piece instanceof Town.Building b) return new Here(town, b.info.god(), b.info.center(), !town.ruined || of(level).saved.contains(b.info.center()));
         }
@@ -100,7 +100,7 @@ public final class TownData extends SavedData {
         TownData data = of(level);
         if (data.saved.contains(center)) return;
         StructureStart start = level.structureManager().getStructureWithPieceAt(center, s -> s.value() instanceof Town t && t.ruined);
-        if (!(start.getStructure() instanceof Town town)) return;
+        if (start == null || !(start.getStructure() instanceof Town town)) return;
         List<Job> jobs = new ArrayList<>();
         for (StructurePiece piece : start.getPieces()) {
             if (piece instanceof Town.Building b) jobs.add(new Job(b.templatePosition(), b.id(), b.info.people(), b.info.god().id()));
