@@ -334,7 +334,7 @@ public final class Gifts {
                     e.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 1), p);
                 }
                 for (int r = 2; r <= 6; r += 2) ring(p, r, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()), r * 16);
-                Powers.sound(p, SoundEvents.GRASS_BREAK, 1.5f, 0.5f);
+                Powers.sound(p, SoundEvents.CAVE_VINES_PICK_BERRIES, 1.5f, 0.5f);
             }
             case SUNBOW -> shoot(p, 0, 3.2f, 3.2 * power, true);
             case MOONBOW -> { for (int i = -1; i <= 1; i++) shoot(p, i * 7, 3f, 2.4 * power, false); }
@@ -438,7 +438,7 @@ public final class Gifts {
                 }
                 level.sendParticles(ParticleTypes.WITCH, at.x, at.y + 0.6, at.z, 90, 2, 0.6, 2, 0.1);
                 level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.6, at.z, 4, 1, 0.3, 1, 0);
-                level.playSound(null, BlockPos.containing(at), SoundEvents.SLIME_BLOCK_BREAK, p.getSoundSource(), 1.5f, 0.6f);
+                level.playSound(null, BlockPos.containing(at), SoundEvents.SLIME_SQUISH, p.getSoundSource(), 1.5f, 0.6f);
             }
             case ENDLESS_KYLIX -> {
                 var gifts = List.of(MobEffects.STRENGTH, MobEffects.SPEED, MobEffects.REGENERATION, MobEffects.RESISTANCE, MobEffects.ABSORPTION);
