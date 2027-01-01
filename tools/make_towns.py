@@ -427,7 +427,7 @@ def caravan():
     b.set(1, 2, 12, 'barrel[facing=up]'); b.set(17, 2, 12, 'yellow_wool'); b.set(15, 1, 12, 'campfire[facing=south,lit=true]')
     for x in (1, w - 2): b.set(x, 4, 7, 'lantern') if False else b.set(x, 3, 7, 'wall_torch[facing=east]' if x == 1 else 'wall_torch[facing=west]')
 def caravan_sign():
-    b = Build.all['oasis_town', 'caravan_inn']; c = Build('caravan_inn', b.w, b.d + 1); c.b.update(b.b); c.nbt.update(b.nbt); c.fill(0, 1, b.d, b.w - 1, 6, b.d, AIR); c.set(b.w // 2, 5, b.d, G + 'caravan_sign[facing=south]')
+    b = Build.all['oasis_town', 'caravan_inn']; c = Build('caravan_inn', b.w, b.d + 1); c.b.update(b.b); c.nbt.update(b.nbt); c.fill(0, 1, b.d, b.w - 1, 6, b.d, AIR); [c.set(b.w // 2 + a, 1, b.d - 1, 'spruce_fence_gate[facing=south]') for a in (-1, 0, 1)]; c.set(b.w // 2, 5, b.d, G + 'caravan_sign[facing=south]')
     for x in (b.w // 2 - 2, b.w // 2 + 2): c.set(x, 4, b.d, 'wall_torch[facing=south]')
 caravan(); caravan_sign()
 COLORS = ('red', 'yellow', 'blue', 'lime', 'purple', 'orange', 'cyan', 'white', 'magenta')
@@ -468,7 +468,7 @@ def spices():
     b.set(8, 3, 5, G + 'spice_sign[facing=south]')
 spices()
 def palm(b, x, z, h, y=1):
-    b.fill(x, y, z, x, y + h - 1, z, 'jungle_log[axis=y]'); t = y + h; L = 'jungle_leaves[persistent=true]'; b.set(x, t, z, L)
+    b.fill(x, y, z, x, y + h - 1, z, 'jungle_log[axis=y]'); t = y + h; L = leaf(); b.set(x, t, z, L)
     for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)): b.set(x + a, t, z + c, L); b.set(x + 2 * a, t, z + 2 * c, L); b.set(x + 3 * a, t - 1, z + 3 * c, L)
     for a in (-1, 1):
         for c in (-1, 1): b.set(x + a, t, z + c, L); b.set(x + 2 * a, t - 1, z + 2 * c, L)
@@ -481,15 +481,15 @@ def lake():
             q = math.hypot((x - cx) / 11.5, (z - cz) / 9.5) + .05 * math.sin(x * 1.3 + z * .8)
             if q > 1.12: continue
             for y in range(3, 7): b.b[x, y, z] = AIR
-            if q > .93: b.set(x, 1, z, 'dirt'); b.set(x, 2, z, 'grass_block[snowy=false]'); continue
+            if q > .93: b.set(x, 1, z, 'dirt'); b.set(x, 2, z, 'moss_block'); continue
             b.set(x, 0, z, 'clay' if b.r.random() < .3 else 'sand'); b.set(x, 1, z, 'water[level=0]' if q < .78 else 'sand'); b.set(x, 2, z, 'water[level=0]')
     for x, z in ((3, 6), (6, 3), (13, 1), (20, 3), (24, 8), (23, 17), (17, 21), (9, 21), (3, 15)):
-        if b.get(x, 2, z).startswith(M + 'grass'): palm(b, x, z, 5 + (x + z) % 2, 3)
+        if b.get(x, 2, z) == M + 'moss_block': palm(b, x, z, 5 + (x + z) % 2, 3)
     for (x, y, z), v in list(b.b.items()):
-        if y == 2 and v.startswith(M + 'grass') and b.get(x, 3, z) == AIR:
+        if y == 2 and v == M + 'moss_block' and b.get(x, 3, z) == AIR:
             wet = any(b.get(x + a, 2, z + c).startswith(M + 'water') for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            if wet and b.r.random() < .35: b.set(x, 3, z, 'sugar_cane[age=0]'); b.set(x, 4, z, 'sugar_cane[age=0]')
-            elif b.r.random() < .25: b.set(x, 3, z, b.r.choice(('short_grass', 'blue_orchid', 'fern')))
+            if wet and b.r.random() < .35: b.set(x, 2, z, 'sand'); b.set(x, 3, z, 'sugar_cane[age=0]'); b.set(x, 4, z, 'sugar_cane[age=0]')
+            elif b.r.random() < .25: b.set(x, 3, z, b.r.choice(('moss_carpet', 'blue_orchid', 'flowering_azalea')))
 lake()
 def field(name, crops, n=17):
     b = Build(name, n, n, 2)

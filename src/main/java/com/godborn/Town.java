@@ -347,14 +347,14 @@ public final class Town extends Structure {
                             level.setBlock(at, (sandy ? Blocks.SANDSTONE : Blocks.DIRT).defaultBlockState(), 2);
                         }
                     }
-                    pave(level, x, top, z, water, ruined && !water && random.nextInt(4) == 0);
+                    pave(level, x, top, z, water, ruined && !water && random.nextInt(4) == 0, sandy);
                 }
             }
         }
 
-        private static void pave(LevelWriter level, int x, int top, int z, boolean bridge, boolean broken) {
+        private static void pave(LevelWriter level, int x, int top, int z, boolean bridge, boolean broken, boolean sandy) {
             BlockPos at = new BlockPos(x, top >> 1, z);
-            Block full = bridge ? Blocks.SPRUCE_PLANKS : broken ? Blocks.COARSE_DIRT : Content.PAVING.get(), half = bridge ? Blocks.SPRUCE_SLAB : Content.PAVING_SLAB.get();
+            Block full = bridge ? Blocks.SPRUCE_PLANKS : broken ? sandy ? Blocks.SAND : Blocks.COARSE_DIRT : Content.PAVING.get(), half = bridge ? Blocks.SPRUCE_SLAB : Content.PAVING_SLAB.get();
             level.setBlock(at, full.defaultBlockState(), 2);
             if ((top & 1) == 1 && !broken) level.setBlock(at.above(), half.defaultBlockState(), 2);
         }
@@ -368,7 +368,7 @@ public final class Town extends Structure {
                 for (int y = 1; y < 7 && level.getBlockState(at.above(y)).is(BlockTags.SAND); y++) level.setBlock(at.above(y), Blocks.AIR.defaultBlockState(), 2);      // sweep the sand off
                 if (!level.getBlockState(at).is(BlockTags.DIRT) && !level.getBlockState(at).is(BlockTags.SAND) || !level.getBlockState(at.above()).canBeReplaced()) continue;
                 level.setBlock(at.above(), Blocks.AIR.defaultBlockState(), 2);
-                pave(level, x, tops[row], z, false, false);
+                pave(level, x, tops[row], z, false, false, false);
             }
         }
 
