@@ -270,5 +270,8 @@ LANDS = {'olive_hills': ('plains', 'sunflower_plains', 'meadow'), 'oasis_town': 
 for town, lands in LANDS.items():
     for ruined in (False, True):
         js(f"{D}/worldgen/structure/{town}{'_ruined' if ruined else ''}.json", {'type': gb + 'town', 'town': town, 'ruined': ruined, 'biomes': [q(b) for b in lands], 'spawn_overrides': {} if ruined else {'monster': {'bounding_box': 'piece', 'spawns': []}}, 'step': 'surface_structures', 'terrain_adaptation': 'beard_thin'})
-js(f'{D}/worldgen/structure_set/towns.json', {'placement': {'type': q('random_spread'), 'salt': 73190264, 'separation': 20, 'spacing': 44, 'exclusion_zone': {'chunk_count': 10, 'other_set': q('villages')}},
-    'structures': [{'structure': gb + t + x, 'weight': w} for t in LANDS for x, w in (('', 3), ('_ruined', 2))]})
+# Each land has its own grid, so a desert always gets desert towns. Towns keep away from villages.
+GRID = {'olive_hills': ('towns', 73190264, 40, 20), 'oasis_town': ('desert_towns', 51806337, 26, 14)}
+for town, (name, salt, spacing, apart) in GRID.items():
+    js(f'{D}/worldgen/structure_set/{name}.json', {'placement': {'type': q('random_spread'), 'salt': salt, 'separation': apart, 'spacing': spacing, 'exclusion_zone': {'chunk_count': 10, 'other_set': q('villages')}},
+        'structures': [{'structure': gb + town + x, 'weight': w} for x, w in (('', 3), ('_ruined', 2))]})

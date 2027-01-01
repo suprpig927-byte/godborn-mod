@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 51806337,
+    "separation": 14,
+    "spacing": 26,
+    "exclusion_zone": {
+      "chunk_count": 10,
+      "other_set": "minecraft:villages"
+    }
+  },
+  "structures": [
+    {
+      "structure": "godborn:oasis_town",
+      "weight": 3
+    },
+    {
+      "structure": "godborn:oasis_town_ruined",
+      "weight": 2
+    }
+  ]
+}
