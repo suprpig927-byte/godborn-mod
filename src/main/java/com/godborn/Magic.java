@@ -91,7 +91,7 @@ public final class Magic {
                     Gifts.hold(p, e, Gifts.tough(e) ? 40 : 90);
                 }
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MANGROVE_ROOTS.defaultBlockState()), at.x, at.y + 0.5, at.z, 200, 2.2, 0.6, 2.2, 0.15);
-                level.playSound(null, BlockPos.containing(at), SoundEvents.ROOTED_DIRT_BREAK, p.getSoundSource(), 1.6f, 0.6f);
+                level.playSound(null, BlockPos.containing(at), SoundEvents.CAVE_VINES_PICK_BERRIES, p.getSoundSource(), 1.6f, 0.6f);
             }
             case HARVEST_FEAST -> {
                 for (ServerPlayer f : Gifts.friends(p, 12)) {
@@ -193,7 +193,7 @@ public final class Magic {
                     Gifts.trail(level, p.getEyePosition().subtract(0, 0.6, 0), e.getBoundingBox().getCenter(), new BlockParticleOption(ParticleTypes.BLOCK, Blocks.VINE.defaultBlockState()), 0.08);
                 }
                 Powers.fan(p, 9, ParticleTypes.WITCH, 3);
-                Powers.sound(p, SoundEvents.VINE_BREAK, 1.5f, 0.6f);
+                Powers.sound(p, SoundEvents.CAVE_VINES_PICK_BERRIES, 1.5f, 0.6f);
             }
             case GRAND_REVEL -> {
                 for (LivingEntity e : Powers.near(p, p.position(), 11)) {
