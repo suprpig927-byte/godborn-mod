@@ -552,7 +552,7 @@
     }
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -622,7 +622,7 @@
     }
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -1154,7 +1154,7 @@
     "angle": 22.17
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -1233,7 +1233,7 @@
     "angle": -10.01
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -1312,7 +1312,7 @@
     "angle": -25.2
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -1545,7 +1545,7 @@
     "angle": 154.54
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2009,7 +2009,7 @@
     "angle": -22.17
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2088,7 +2088,7 @@
     "angle": 10.01
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2167,7 +2167,7 @@
     "angle": 25.2
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2400,7 +2400,7 @@
     "angle": -154.54
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   },
   {
    "from": [
@@ -2470,7 +2470,7 @@
     }
    },
    "light_emission": 15,
-   "shade": false
+   "shade_direction_override": "up"
   }
  ],
  "display": {
@@ -2515,14 +2515,14 @@
     -20
    ],
    "translation": [
-    1.13,
-    3.2,
-    1.13
+    1.8,
+    1.9,
+    0
    ],
    "scale": [
-    0.68,
-    0.68,
-    0.68
+    0.44,
+    0.44,
+    0.44
    ]
   },
   "firstperson_lefthand": {
@@ -2532,14 +2532,14 @@
     20
    ],
    "translation": [
-    1.13,
-    3.2,
-    1.13
+    1.8,
+    1.9,
+    0
    ],
    "scale": [
-    0.68,
-    0.68,
-    0.68
+    0.44,
+    0.44,
+    0.44
    ]
   }
  }
