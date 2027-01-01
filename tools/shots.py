@@ -20,5 +20,9 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=120) as m:
             base = [X, pos()[1], Z]; print('BASE', base, flush=True)
         elif k == 'cam':       # stand here, look there
             x, y, z, a, b, d = [float(q) for q in v.split()]; m.command(f'tp Dev {base[0]+x} {base[1]+y} {base[2]+z} facing {base[0]+a} {base[1]+b} {base[2]+d}'); time.sleep(8)
+        elif k == 'burst':     # name, count, entity: quick pictures of a fight, always looking at it
+            name, n, who = v.split()
+            for i in range(int(n)):
+                m.command(f'execute at Dev facing entity @e[type=godborn:{who},limit=1,sort=nearest] feet positioned ~ ~ ~ run tp Dev ~ ~ ~ facing entity @e[type=godborn:{who},limit=1,sort=nearest] eyes'); time.sleep(.15); sh('import', '-window', 'root', f'shots/{name}_{i:02d}.png')
         elif k == 'shot': time.sleep(1); sh('import', '-window', 'root', f'shots/{v}.png')
         else: print(c, '=>', m.command(c), flush=True); time.sleep(.4)
