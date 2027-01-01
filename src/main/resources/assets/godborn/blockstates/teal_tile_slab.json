@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "godborn:block/teal_tile_slab"
+    },
+    "type=top": {
+      "model": "godborn:block/teal_tile_slab_top"
+    },
+    "type=double": {
+      "model": "godborn:block/teal_tiles"
+    }
+  }
+}

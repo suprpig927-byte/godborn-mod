@@ -29,19 +29,34 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=240) as m:
         check('people live in Olive Hills', count(f'type=godborn:townsfolk,{near(p, 100)}') >= 12)
         check('the town has its statue', built(p, 'patron_statue'))
         check('the stable has horses', count(f'type=minecraft:horse,{near(p, 100)}') >= 3)
-    p = find('olive_hills_ruined')
-    if p:
+    o = find('oasis_town')
+    if o:
+        load(o, -64, 96)
+        check('people live in Oasis Town', count(f'type=godborn:townsfolk,{near(o, 100)}') >= 12)
+        check('the inn has camels', count(f'type=minecraft:camel,{near(o, 100)}') >= 3)
+        check('the lake has water', bool(re.search(r'filled [1-9]', run(f'fill {o[0] + 18} 40 {o[1] + 38} {o[0] + 34} 200 {o[1] + 50} minecraft:gold_block replace minecraft:water'))))
+        run('forceload remove all')
+    ruins = {n: find(n + '_ruined') for n in ('olive_hills', 'oasis_town')}
+    for n, boss in (('olive_hills', 'cyclops'), ('oasis_town', 'giant_scorpion')):
+        p = ruins[n]
+        if not p: continue
         load(p, -64, 96)
-        check('a Cyclops lives in the ruins', count(f'type=godborn:cyclops,{near(p, 100)}') == 1)
-        check('nobody lives in the ruins', count(f'type=godborn:townsfolk,{near(p, 100)}') == 0)
-        run(f'kill @e[type=godborn:cyclops,{near(p, 100)}]', 1)
-        time.sleep(240)
-        mended = run(f'fill {p[0] + 6} 55 {p[1] + 20} {p[0] + 9} 154 {p[1] + 78} minecraft:gold_block replace minecraft:coarse_dirt')
-        check('the road was mended', 'No blocks were filled' in mended)
-        check('killing it brings the people back', count(f'type=godborn:townsfolk,{near(p, 100)}') >= 12)
+        check(f'the {boss} lives in {n}', count(f'type=godborn:{boss},{near(p, 100)}') == 1)
+        check(f'nobody lives in ruined {n}', count(f'type=godborn:townsfolk,{near(p, 100)}') == 0)
+        if n == 'oasis_town': check('scorplings roam the ruins', count(f'type=godborn:scorpling,{near(p, 100)}') >= 3)
+        run(f'kill @e[type=godborn:{boss},{near(p, 100)}]', 1); run(f'kill @e[type=godborn:scorpling,{near(p, 100)}]', 1)
+    time.sleep(240)
+    for n, hole in (('olive_hills', 'coarse_dirt'), ('oasis_town', 'sand')):
+        p = ruins[n]
+        if not p: continue
+        if n == 'olive_hills':
+            mended = run(f'fill {p[0] + 6} 55 {p[1] + 20} {p[0] + 9} 154 {p[1] + 78} minecraft:gold_block replace minecraft:{hole}')
+            check('the road was mended', 'No blocks were filled' in mended)
+        check(f'the people are back in {n}', count(f'type=godborn:townsfolk,{near(p, 100)}') >= 12)
     run('summon godborn:minotaur 8 150 8'); run('setblock 8 149 8 godborn:altar')
     check('labyrinth treasure', 'Dropped' in run('loot spawn 8 150 8 loot godborn:chests/labyrinth'))
-    for c in ('town', 'temple', 'bakery', 'olive_press', 'winery', 'granary'): check(c + ' treasure', 'Dropped' in run(f'loot spawn 8 150 8 loot godborn:chests/{c}', 0.2))
+    for c in ('town', 'temple', 'bakery', 'olive_press', 'winery', 'granary', 'caravan', 'glassworks', 'dye_works', 'spice_market'): check(c + ' treasure', 'Dropped' in run(f'loot spawn 8 150 8 loot godborn:chests/{c}', 0.2))
+    check('scorpion treasure', 'Dropped' in run('loot spawn 8 150 8 loot godborn:entities/giant_scorpion'))
     check('cyclops treasure', 'Dropped' in run('loot spawn 8 150 8 loot godborn:entities/cyclops'))
     run('save-all flush', 5)
 print('ALL GOOD' if not fails else 'FAILED: ' + '; '.join(fails)); sys.exit(1 if fails else 0)

@@ -90,7 +90,7 @@ public final class TownData extends SavedData {
         if (here == null) return;                       // walking between buildings doesn't count as leaving
         if (here.center.equals(LAST.put(p.getUUID(), here.center))) return;
         Component line = here.alive
-                ? Component.literal(here.town.title() + ", town of " + here.god.title).withStyle(ChatFormatting.GOLD)
+                ? Component.literal(here.town.title() + ", watched over by " + here.god.title).withStyle(ChatFormatting.GOLD)
                 : Component.literal("The ruins of " + here.town.title()).withStyle(ChatFormatting.RED);
         p.sendOverlayMessage(line);
     }
@@ -178,7 +178,7 @@ public final class TownData extends SavedData {
         God god = God.byId(j.god).orElse(God.ATHENA);
         var template = level.getStructureTemplateManager().getOrEmpty(Identifier.parse(j.building));
         var info = new Town.Info(false, 0, god, center, j.people);
-        template.placeInWorld(level, j.at, j.at, info.settings(), level.getRandom(), 2);
+        template.placeInWorld(level, j.at, j.at, info.settings(j.building), level.getRandom(), 2);
         BlockPos middle = j.at.offset(template.getSize().getX() / 2, 2, template.getSize().getZ() / 2);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, middle.getX(), middle.getY(), middle.getZ(), 60, template.getSize().getX() / 2.5, 2, template.getSize().getZ() / 2.5, 0);
         level.playSound(null, middle, SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 1.2f);

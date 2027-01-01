@@ -44,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  * The boss of burned Olive Hills. Up close it raises its club and slams the ground; from far away it throws boulders, and smoke
  * shows where they'll land. An arrow in the eye blinds it for a few seconds and hurts far more than anything else.
  */
-public class Cyclops extends Monster {
+public class Cyclops extends Monster implements Guardian {
     private static final EntityDataAccessor<Boolean> RAISED = SynchedEntityData.defineId(Cyclops.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> BLINDED = SynchedEntityData.defineId(Cyclops.class, EntityDataSerializers.BOOLEAN);
     private static final int WINDUP = 24, FLIGHT = 28, BLIND = 80;
@@ -83,7 +83,8 @@ public class Cyclops extends Monster {
     }
 
     /** Ties it to a ruined town. Killing it saves the town. */
-    void guard(BlockPos center) {
+    @Override
+    public void guard(BlockPos center) {
         town = center;
         setHomeTo(blockPosition(), 30);
     }

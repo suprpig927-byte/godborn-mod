@@ -38,5 +38,9 @@ run/
 **/src/generated/**/.cache/
 repo/
 !**/src/**/repo/
+<<<<<<< HEAD
 runclient/
 shots/
+=======
+__pycache__/
+>>>>>>> main

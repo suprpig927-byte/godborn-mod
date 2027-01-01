@@ -19,8 +19,9 @@ def _tag(v):
 
 class Build:
     all = {}
+    town = 'olive_hills'      # the town that new buildings belong to
     def __init__(s, name, w, d, clear=0, floor=None):
-        s.name, s.w, s.d, s.b, s.nbt = name, w, d, {}, {}; Build.all[name] = s; s.r = random.Random(name)
+        s.name, s.w, s.d, s.b, s.nbt, s.town = name, w, d, {}, {}, Build.town; Build.all[s.town, name] = s; s.r = random.Random(name)
         for x in range(w):
             for z in range(d):
                 for y in range(1, clear + 1): s.b[x, y, z] = AIR
@@ -43,7 +44,7 @@ class Build:
             on = []
             for d, a, c in (('north', 0, -1), ('south', 0, 1), ('east', 1, 0), ('west', -1, 0)):
                 o = s.get(x + a, y, z + c).split('[')[0]
-                if o.endswith(('_fence', '_fence_gate', '_planks', '_log', 'hay_block', 'fieldstone', 'plaster')): on.append(d + '=true')
+                if o.endswith(('_fence', '_fence_gate', '_planks', '_log', 'hay_block', 'fieldstone', 'plaster', 'desert_brick')): on.append(d + '=true')
             s.b[x, y, z] = n + (f"[{','.join(on)}]" if on else '')
     def write(s):
         s.connect()
@@ -58,18 +59,19 @@ class Build:
             if p: e['properties'] = dict(q.split('=') for q in p.rstrip(']').split(','))
             palette.append(e)
         root = {'DataVersion': DATA_VERSION, 'size': [s.w, max(y for _, y, _ in s.b) + 1, s.d], 'palette': palette, 'blocks': blocks, 'entities': []}
-        p = f'{ROOT}/structure/olive_hills/{s.name}.nbt'; os.makedirs(os.path.dirname(p), exist_ok=True)
+        p = f'{ROOT}/structure/{s.town}/{s.name}.nbt'; os.makedirs(os.path.dirname(p), exist_ok=True)
         with gzip.GzipFile(p, 'wb', mtime=0) as f: f.write(b'\x0a' + _s('') + _tag(root)[1])
 
 # ---------------------------------------------------------------- pieces shared by many buildings
 PL, FS, TILE, SLAB, PAVE, PIL, FRZ, WALL = (G + n for n in ('plaster', 'fieldstone', 'roof_tiles', 'roof_tile_slab', 'paving', 'marble_pillar', 'frieze', 'marble'))
+SHUTTER = 'spruce_trapdoor'
 MS, MST = G + 'marble_slab', G + 'marble_stairs'
 def chest(loot='town'): return {'id': M + 'chest', 'LootTable': G + 'chests/' + loot}
 def leaf(kind='azalea'): return f'{M}{kind}_leaves[persistent=true]'
 def column(b, x, z, y0, y1): b.fill(x, y0, z, x, y1, z, PIL + '[axis=y]')
-def slope(b, x0, x1, z0, z1, y, axis, wall=PL, closed=True):
+def slope(b, x0, x1, z0, z1, y, axis, wall=None, closed=True):
     """A gently sloping tiled roof. axis 'x': the ridge runs along x."""
-    n = (z1 - z0 if axis == 'x' else x1 - x0) + 1
+    wall = wall or PL; n = (z1 - z0 if axis == 'x' else x1 - x0) + 1
     lo, hi = (x0, x1) if axis == 'x' else (z0, z1)
     for i in range((n + 1) // 2):
         for a in range(lo, hi + 1):
@@ -89,7 +91,7 @@ def window(b, x, y, z, side):
     b.set(x, y, z, 'glass_pane' + ('[east=true,west=true]' if side == 'z' else '[north=true,south=true]'))
     for s in (-1, 1):
         q = (x + s, z + 1) if side == 'z' else (x + 1, z + s)
-        if b.get(q[0], y, q[1]) == AIR: b.set(q[0], y, q[1], f"spruce_trapdoor[facing={'south' if side == 'z' else 'east'},half=bottom,open=true]")
+        if b.get(q[0], y, q[1]) == AIR: b.set(q[0], y, q[1], f"{SHUTTER}[facing={'south' if side == 'z' else 'east'},half=bottom,open=true]")
 def door(b, x, z, kind='oak'):
     for h, y in (('lower', 1), ('upper', 2)): b.set(x, y, z, f'{kind}_door[facing=north,half={h},hinge=left,open=false]')
     b.set(x, 0, z + 1, PAVE)
@@ -252,7 +254,7 @@ def mill():
     for y in range(1, 10): b.set(c, y, c - 2, 'ladder[facing=south]')
 mill()
 def stable():
-    b = Build('stable', 12, 15, 9, 'grass_block[snowy=false]'); s = shed('_', 10, 5, 'stable', 4); del Build.all['_']
+    b = Build('stable', 12, 15, 9, 'grass_block[snowy=false]'); s = shed('_', 10, 5, 'stable', 4); del Build.all[Build.town, '_']
     for (x, y, z), v in s.b.items(): b.set(x, y, z, v) if v != AIR else None
     for x in (4, 7): b.fill(x, 1, 2, x, 1, 4, 'oak_fence')
     for x in (2, 5, 9): b.set(x, 1, 2, 'hay_block[axis=x]')
@@ -346,15 +348,214 @@ wheat_a -20 44
 wheat_a -37 32
 wheat_b -37 49
 '''
+LAYOUTS = {'olive_hills': LAYOUT}
+
+# ================================================================ Oasis Town: flat roofs, teal tiles and a lake
+Build.town = 'oasis_town'; PL, FS, TILE, SLAB, SHUTTER = G + 'desert_plaster', G + 'desert_brick', G + 'teal_tiles', G + 'teal_tile_slab', 'warped_trapdoor'
+SAND, SMOOTH, TRIM = 'sand', 'smooth_sandstone', 'smooth_sandstone_slab[type=bottom]'
+temple(); plaza()
+def awning(b, x0, x1, y, z, depth, col):
+    """Striped cloth that slopes down towards you."""
+    for x in range(x0, x1 + 1):
+        for k in range(depth): b.set(x, y - k // 2, z + k, ('white' if (x - x0) % 2 else col) + ('_wool' if k % 2 == 0 else '_carpet') if False else ('white' if (x - x0) % 2 else col) + '_wool')
+def box_house(b, x0, z0, w, d, y0, h, floor=SMOOTH):
+    """Four plaster walls under a flat roof with a raised edge. Returns the height of the roof."""
+    x1, z1 = x0 + w - 1, z0 + d - 1
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            edge = x in (x0, x1) or z in (z0, z1)
+            b.set(x, y0, z, floor if not edge or y0 == 0 else PL); b.set(x, y0 + h + 1, z, PL if edge else SMOOTH)
+            for y in range(y0 + 1, y0 + h + 1): b.set(x, y, z, (FS if y == 1 else PL) if edge else AIR)
+            if edge: b.set(x, y0 + h + 2, z, TRIM)
+    return y0 + h + 1
+def flat(name, w, d, floors=1, pergola=False, sign=None, extra_w=0, extra_d=0, bed=True):
+    b = Build(name, w + 2 + extra_w, d + 2 + extra_d, 4 * floors + 6); dx = 1 + w // 2; top = 0
+    for f in range(floors):
+        y = f * 4; top = box_house(b, 1, 1, w, d, y, 3)
+        for x in range(2, w): (x % 2 == dx % 2 and (f or x != dx)) and window(b, x, y + 2, d, 'z')
+        for z in range(3, d, 2): window(b, w, y + 2, z, 'x')
+    door(b, dx, d, 'warped')
+    for y in range(1, top + 1): b.set(2, y, 2, 'ladder[facing=south]')                 # up to the roof
+    b.set(2, top, 2, 'warped_trapdoor[facing=south,half=top,open=false]')
+    if pergola:
+        for x in (1, w):
+            for z in (1, d): b.fill(x, top + 1, z, x, top + 3, z, 'spruce_fence')
+        for x in range(1, w + 1):
+            for z in range(1, d + 1):
+                if x % 2: b.set(x, top + 4, z, 'spruce_slab[type=bottom]')
+                elif b.r.random() < .5: b.set(x, top + 4, z, leaf('flowering_azalea' if b.r.random() < .75 else 'azalea'))
+        b.set(w // 2 + 1, top + 1, 3, 'orange_carpet'); b.set(w // 2 + 2, top + 1, 3, 'red_carpet'); b.set(w - 1, top + 1, d - 1, 'potted_cactus')
+    for y in range(1, top + (0 if pergola else 1)): b.set(w, y, d + 1, leaf('flowering_azalea'))
+    b.set(w + 1, top - 1, d, leaf('flowering_azalea')); b.set(w + 1, top - 2, d, leaf('flowering_azalea'))
+    if sign: b.set(dx + 1, 3, d + 1, f'{G}{sign}_sign[facing=south]')
+    b.set(dx - 1, 3, d + 1, 'wall_torch[facing=south]'); b.set(1, 1, d + 1, 'potted_cactus')
+    b.set(dx, 3, d // 2 + 1, 'lantern[hanging=true]')
+    if bed: b.set(w - 1, 1, 2, 'cyan_bed[facing=east,part=head]'); b.set(w - 2, 1, 2, 'cyan_bed[facing=east,part=foot]'); b.set(w - 1, 1, d - 1, 'chest[facing=west]', chest('town')); b.set(2, 1, d - 1, 'crafting_table'); b.fill(3, 1, 3, w - 2, 1, 4, 'orange_carpet')
+    return b
+flat('flat_a', 7, 6, 1, True); flat('flat_b', 7, 6, 2); flat('flat_c', 7, 6)
+def villa():
+    """Two stacked boxes, a wind tower that cools the rooms, and a shaded roof terrace."""
+    b = flat('villa', 9, 7); t = box_house(b, 1, 1, 5, 5, 4, 3); b.set(3, 5, 5, 'warped_door[facing=north,half=lower,hinge=left,open=false]'); b.set(3, 6, 5, 'warped_door[facing=north,half=upper,hinge=left,open=false]')
+    window(b, 5, 6, 3, 'x'); b.set(2, 5, 2, AIR); b.set(4, 5, 2, 'barrel[facing=up]')
+    for y in range(4, 12):
+        for x in (7, 8, 9):
+            for z in (1, 2, 3):
+                if (x, z) == (8, 2): b.set(x, y, z, AIR)
+                elif 8 <= y <= 10 and (x == 8 or z == 2): b.set(x, y, z, 'iron_bars[east=true,west=true]' if x == 8 else 'iron_bars[north=true,south=true]')
+                else: b.set(x, y, z, PL)
+    b.fill(6, 12, 0, 10, 12, 4, SLAB + '[type=bottom]'); b.fill(7, 12, 1, 9, 12, 3, TILE)
+    awning(b, 6, 9, 7, 4, 3, 'red'); b.set(6, 5, 6, 'spruce_fence'); b.set(6, 6, 6, AIR) ; b.set(9, 5, 6, 'spruce_fence'); b.set(7, 5, 6, 'potted_azure_bluet'); b.fill(7, 5, 4, 8, 5, 5, 'red_carpet')
+    awning(b, 2, 4, 4, 8, 1, 'yellow')
+villa()
+def caravan():
+    """An inn for travelers and their camels: a walled courtyard with stalls along the back."""
+    w, d = 19, 15; b = Build('caravan_inn', w, d, 8, PAVE); m = w // 2
+    for x in range(w):
+        for z in range(d):
+            if x in (0, w - 1) or z in (0, d - 1):
+                if z == d - 1 and abs(x - m) < 2: continue
+                h = 5 if z == 0 or x == 0 else 3
+                b.fill(x, 1, z, x, h, z, PL); b.set(x, 1, z, FS)
+                if (x + z) % 2 == 0: b.set(x, h + 1, z, PL)
+    for i, x in enumerate(range(1, w - 2, 4)):                                        # the stalls
+        awning(b, x, x + 2, 4, 1, 3, ('red', 'yellow', 'blue', 'red', 'yellow')[i % 5]); b.fill(x + 3, 1, 1, x + 3, 3, 1, 'spruce_planks') if x + 3 < w - 1 else None
+        b.set(x, 1, 1, 'hay_block[axis=x]'); b.set(x + 2, 1, 1, ('barrel[facing=up]', 'chest[facing=south]')[i % 2], {'id': M + ('barrel', 'chest')[i % 2], 'LootTable': G + 'chests/caravan'})
+    for x in (m - 2, m + 2): b.fill(x, 1, d - 1, x, 6, d - 1, PL); b.set(x, 1, d - 1, FS); b.set(x, 7, d - 1, SLAB + '[type=bottom]')
+    b.fill(m - 1, 5, d - 1, m + 1, 5, d - 1, FRZ); b.fill(m - 1, 6, d - 1, m + 1, 6, d - 1, MS + '[type=bottom]'); b.set(m + 2, 4, d - 2, AIR)
+    b.fill(m - 1, 1, 6, m + 1, 1, 8, MS + '[type=bottom]'); b.fill(m - 1, 0, 6, m + 1, 0, 8, WALL); b.set(m, 0, 7, 'water[level=0]'); b.set(m, 1, 7, AIR)           # a trough
+    for x, z in ((1, 12), (2, 12), (1, 11), (16, 12), (17, 12), (17, 11)): b.set(x, 1, z, 'barrel[facing=up]' if (x + z) % 2 else 'spruce_planks')
+    b.set(1, 2, 12, 'barrel[facing=up]'); b.set(17, 2, 12, 'yellow_wool'); b.set(15, 1, 12, 'campfire[facing=south,lit=true]')
+    for x in (1, w - 2): b.set(x, 4, 7, 'lantern') if False else b.set(x, 3, 7, 'wall_torch[facing=east]' if x == 1 else 'wall_torch[facing=west]')
+def caravan_sign():
+    b = Build.all['oasis_town', 'caravan_inn']; c = Build('caravan_inn', b.w, b.d + 1); c.b.update(b.b); c.nbt.update(b.nbt); c.fill(0, 1, b.d, b.w - 1, 6, b.d, AIR); c.set(b.w // 2, 5, b.d, G + 'caravan_sign[facing=south]')
+    for x in (b.w // 2 - 2, b.w // 2 + 2): c.set(x, 4, b.d, 'wall_torch[facing=south]')
+caravan(); caravan_sign()
+COLORS = ('red', 'yellow', 'blue', 'lime', 'purple', 'orange', 'cyan', 'white', 'magenta')
+def glassworks():
+    b = flat('glassworks', 7, 6, sign='glass', extra_w=7, bed=False)
+    for x in range(10, 16):
+        for z in range(1, 8): b.set(x, 0, z, FS)
+    b.fill(11, 1, 2, 14, 2, 5, 'bricks'); b.fill(12, 3, 3, 13, 3, 4, 'bricks'); b.set(12, 1, 5, 'blast_furnace[facing=south,lit=true]'); b.set(13, 1, 5, 'blast_furnace[facing=south,lit=true]'); b.set(12, 4, 3, 'bricks'); b.set(12, 5, 3, 'campfire[facing=south,lit=true]')
+    for i, x in enumerate(range(10, 16)): b.set(x, 1, 7, 'spruce_slab[type=top]'); b.set(x, 2, 7, COLORS[i] + '_stained_glass') if i % 2 == 0 else b.set(x, 2, 7, COLORS[i] + '_candle[candles=3,lit=true]')
+    b.set(2, 1, d_ := 5, 'furnace[facing=east]'); b.set(6, 1, 2, 'chest[facing=south]', chest('glassworks')); b.set(5, 1, 2, 'sand'); b.set(7 - 1, 1, 5, 'barrel[facing=up]')
+glassworks()
+def dyeworks():
+    b = Build('dye_works', 14, 17, 6)
+    for row, z in enumerate((0, 2)):                                                  # cloth drying on the line
+        for x in (0, 6, 12): b.fill(x, 1, z, x, 4, z, 'spruce_fence')
+        for x in range(13): b.set(x, 5, z, 'spruce_fence')
+        for x in range(13):
+            if x % 6 == 0: continue
+            c = COLORS[(x // 2 + x // 6 + row * 4) % 9]; b.fill(x, 3 - (x // 2) % 2, z, x, 4, z, c + '_wool')
+    b.fill(0, 1, 5, 12, 1, 16, SMOOTH)
+    for i in range(9):
+        cx, cz = 2 + (i % 3) * 4, 7 + (i // 3) * 4
+        for a in (-1, 0, 1):
+            for c in (-1, 0, 1): b.set(cx + a, 1, cz + c, COLORS[i] + '_concrete' if a == 0 or c == 0 else 'terracotta')
+    for x in range(0, 13): b.set(x, 1, 4, 'sandstone_stairs[facing=south,half=bottom,shape=straight]')
+    b.fill(13, 1, 15, 13, 2, 15, 'spruce_fence'); b.set(13, 3, 15, 'spruce_planks'); b.set(13, 3, 16, G + 'dye_sign[facing=south]')
+    b.set(12, 2, 5, 'cauldron'); b.set(0, 2, 5, 'barrel[facing=up]', {'id': M + 'barrel', 'LootTable': G + 'chests/dye_works'})
+dyeworks()
+def spices():
+    b = Build('spice_market', 17, 6, 6, PAVE); hot = ('orange', 'red', 'yellow', 'lime', 'brown', 'pink', 'purple')
+    for j in range(3):
+        x0 = 1 + j * 5
+        for x in (x0, x0 + 4): b.fill(x, 1, 1, x, 4, 1, 'spruce_fence'); b.fill(x, 1, 4, x, 2, 4, 'spruce_fence')
+        for x in range(x0, x0 + 5):
+            for k in range(4): b.set(x, 5 - k // 2 - (1 if k == 3 else 0), 1 + k, ('white' if (x - x0) % 2 else ('yellow', 'red', 'blue')[j]) + '_wool')
+        for i in range(3): b.set(x0 + 1 + i, 1, 3, hot[(i + j * 3) % 7] + '_concrete_powder'); b.set(x0 + 1 + i, 1, 4, 'spruce_trapdoor[facing=south,half=bottom,open=true]')
+        b.set(x0 + 2, 1, 1, 'barrel[facing=up]', {'id': M + 'barrel', 'LootTable': G + 'chests/spice_market'} if j == 1 else None)
+    b.set(8, 3, 5, G + 'spice_sign[facing=south]')
+spices()
+def palm(b, x, z, h, y=1):
+    b.fill(x, y, z, x, y + h - 1, z, 'jungle_log[axis=y]'); t = y + h; L = 'jungle_leaves[persistent=true]'; b.set(x, t, z, L)
+    for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)): b.set(x + a, t, z + c, L); b.set(x + 2 * a, t, z + 2 * c, L); b.set(x + 3 * a, t - 1, z + 3 * c, L)
+    for a in (-1, 1):
+        for c in (-1, 1): b.set(x + a, t, z + c, L); b.set(x + 2 * a, t - 1, z + 2 * c, L)
+for n, h in (('palm_a', 5), ('palm_b', 6)): palm(Build(n, 7, 7), 3, 3, h)
+def lake():
+    """Its first two layers are under the ground, so the ground is layer 2."""
+    w, d = 27, 23; b = Build('lake', w, d); cx, cz = w // 2, d // 2
+    for x in range(w):
+        for z in range(d):
+            q = math.hypot((x - cx) / 11.5, (z - cz) / 9.5) + .05 * math.sin(x * 1.3 + z * .8)
+            if q > 1.12: continue
+            for y in range(3, 7): b.b[x, y, z] = AIR
+            if q > .93: b.set(x, 1, z, 'dirt'); b.set(x, 2, z, 'grass_block[snowy=false]'); continue
+            b.set(x, 0, z, 'clay' if b.r.random() < .3 else 'sand'); b.set(x, 1, z, 'water[level=0]' if q < .78 else 'sand'); b.set(x, 2, z, 'water[level=0]')
+    for x, z in ((3, 6), (6, 3), (13, 1), (20, 3), (24, 8), (23, 17), (17, 21), (9, 21), (3, 15)):
+        if b.get(x, 2, z).startswith(M + 'grass'): palm(b, x, z, 5 + (x + z) % 2, 3)
+    for (x, y, z), v in list(b.b.items()):
+        if y == 2 and v.startswith(M + 'grass') and b.get(x, 3, z) == AIR:
+            wet = any(b.get(x + a, 2, z + c).startswith(M + 'water') for a, c in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if wet and b.r.random() < .35: b.set(x, 3, z, 'sugar_cane[age=0]'); b.set(x, 4, z, 'sugar_cane[age=0]')
+            elif b.r.random() < .25: b.set(x, 3, z, b.r.choice(('short_grass', 'blue_orchid', 'fern')))
+lake()
+def field(name, crops, n=17):
+    b = Build(name, n, n, 2)
+    for x in range(n):
+        for z in range(n):
+            if x in (0, n - 1) or z in (0, n - 1): b.set(x, 0, z, 'cut_sandstone' if (x + z) % 4 == 0 else SMOOTH); continue
+            if z == n // 2: b.set(x, 0, z, 'water[level=0]'); continue
+            b.set(x, 0, z, 'farmland[moisture=7]'); b.set(x, 1, z, crops[(z - 1) // 4 % len(crops)])
+    for x in (3, n - 4): b.set(x, 0, n // 2, 'spruce_slab[type=top]')
+field('grain', ('wheat[age=7]',)); field('greens', ('carrots[age=7]', 'potatoes[age=7]')); field('melons', ('beetroots[age=3]', 'carrots[age=7]'))
+LAYOUTS['oasis_town'] = '''
+road -62 -10 -2 1
+road 10 76 -2 1
+road -2 1 -46 -10
+road -2 1 10 72
+plaza -9 -9 resident@4,15 resident@14,12
+temple -28 -31 resident@8,19
+caravan_inn 11 -20 caravan_master@13,8 camel@4,5 camel@8,4 camel@13,5 camel@4,10
+glassworks -26 3 glassblower@12,8
+villa -38 3 resident@4,8
+dye_works 11 4 dyer@6,3
+spice_market 27 4 spice_merchant@8,2 resident@4,5
+lake 4 24 !giant_scorpion@13,11 !scorpling@6,11 !scorpling@20,11
+villa 33 -14 resident@4,8
+flat_b 5 -33 resident@4,7
+flat_a 15 -32
+flat_c 25 -32 resident@4,7
+flat_b 35 -27
+flat_a 45 -13 resident@4,7
+flat_c 55 -13
+flat_b 46 3 resident@4,7
+flat_a 56 3 resident@4,7
+flat_c -48 4
+flat_a -39 -13 resident@4,7
+flat_b -49 -14 resident@4,7
+flat_c -11 -42 resident@4,7
+greens -21 15 farmer@8,8
+grain -39 15 !scorpling@8,8
+greens -21 33 !scorpling@8,8
+grain -39 33 farmer@4,4
+grain 36 14 farmer@8,8
+melons 54 14
+greens 36 32 !scorpling@8,8
+grain 4 49 farmer@8,4
+palm_a -32 -40
+palm_b -10 -24
+palm_a 54 33
+palm_b -47 -24
+palm_a 64 -22
+palm_b 24 49
+palm_a -50 25
+palm_b 34 51
+palm_a -12 52
+'''
 DATA_VERSION = 5023
 if __name__ == '__main__':
+    import shutil
     for x in Build.all.values(): x.write()
-    os.makedirs(f'{ROOT}/town', exist_ok=True); open(f'{ROOT}/town/olive_hills.txt', 'w').write(LAYOUT.strip() + '\n')
-    boxes = []
-    for l in LAYOUT.strip().split('\n'):
-        p = l.split()
-        if p[0] != 'road': q = Build.all[p[0]]; boxes.append((p[0], int(p[1]), int(p[2]), int(p[1]) + q.w, int(p[2]) + q.d))
-    for i, a in enumerate(boxes):
-        for c in boxes[i + 1:]:
-            if a[1] < c[3] and c[1] < a[3] and a[2] < c[4] and c[2] < a[4]: print('OVERLAP', a, c)
-    print(len(Build.all), 'buildings,', len(boxes), 'placed,', sum(len(Build.all[x[0]].b) for x in boxes), 'blocks')
+    os.makedirs(f'{ROOT}/town', exist_ok=True)
+    for town, layout in LAYOUTS.items():
+        open(f'{ROOT}/town/{town}.txt', 'w').write(layout.strip() + '\n'); boxes = []
+        for l in layout.strip().split('\n'):
+            p = l.split()
+            if p[0] == 'road': boxes.append(('road', int(p[1]), int(p[3]), int(p[2]) + 1, int(p[4]) + 1))
+            else: q = Build.all[town, p[0]]; boxes.append((p[0], int(p[1]), int(p[2]), int(p[1]) + q.w, int(p[2]) + q.d))
+        for i, a in enumerate(boxes):
+            for c in boxes[i + 1:]:
+                if a[1] < c[3] and c[1] < a[3] and a[2] < c[4] and c[2] < a[4] and town != 'olive_hills': print('OVERLAP', a, c)
+        print(town, len(boxes), 'placed,', sum(len(Build.all[town, x[0]].b) for x in boxes if x[0] != 'road'), 'blocks')

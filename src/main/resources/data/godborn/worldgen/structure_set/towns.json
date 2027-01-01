@@ -17,6 +17,14 @@
     {
       "structure": "godborn:olive_hills_ruined",
       "weight": 2
+    },
+    {
+      "structure": "godborn:oasis_town",
+      "weight": 3
+    },
+    {
+      "structure": "godborn:oasis_town_ruined",
+      "weight": 2
     }
   ]
 }

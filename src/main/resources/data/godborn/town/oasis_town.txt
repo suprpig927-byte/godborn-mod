@@ -1,0 +1,42 @@
+road -62 -10 -2 1
+road 10 76 -2 1
+road -2 1 -46 -10
+road -2 1 10 72
+plaza -9 -9 resident@4,15 resident@14,12
+temple -28 -31 resident@8,19
+caravan_inn 11 -20 caravan_master@13,8 camel@4,5 camel@8,4 camel@13,5 camel@4,10
+glassworks -26 3 glassblower@12,8
+villa -38 3 resident@4,8
+dye_works 11 4 dyer@6,3
+spice_market 27 4 spice_merchant@8,2 resident@4,5
+lake 4 24 !giant_scorpion@13,11 !scorpling@6,11 !scorpling@20,11
+villa 33 -14 resident@4,8
+flat_b 5 -33 resident@4,7
+flat_a 15 -32
+flat_c 25 -32 resident@4,7
+flat_b 35 -27
+flat_a 45 -13 resident@4,7
+flat_c 55 -13
+flat_b 46 3 resident@4,7
+flat_a 56 3 resident@4,7
+flat_c -48 4
+flat_a -39 -13 resident@4,7
+flat_b -49 -14 resident@4,7
+flat_c -11 -42 resident@4,7
+greens -21 15 farmer@8,8
+grain -39 15 !scorpling@8,8
+greens -21 33 !scorpling@8,8
+grain -39 33 farmer@4,4
+grain 36 14 farmer@8,8
+melons 54 14
+greens 36 32 !scorpling@8,8
+grain 4 49 farmer@8,4
+palm_a -32 -40
+palm_b -10 -24
+palm_a 54 33
+palm_b -47 -24
+palm_a 64 -22
+palm_b 24 49
+palm_a -50 25
+palm_b 34 51
+palm_a -12 52

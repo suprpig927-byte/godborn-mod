@@ -40,11 +40,14 @@ public class GodbornClient {
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) -> {
             e.registerLayerDefinition(MinotaurRenderer.LAYER, MinotaurModel::createLayer);
             e.registerLayerDefinition(CyclopsRenderer.LAYER, CyclopsModel::createLayer);
+            e.registerLayerDefinition(ScorpionRenderer.LAYER, ScorpionModel::createLayer);
             e.registerLayerDefinition(TownsfolkRenderer.LAYER, TownsfolkRenderer::createLayer);
         });
         var renderers = DependentDeferredRegister.createEntityRenderers(Godborn.MODID);
         renderers.registerRenderer(Content.MINOTAUR, MinotaurRenderer::new);
         renderers.registerRenderer(Content.CYCLOPS, CyclopsRenderer::new);
+        renderers.registerRenderer(Content.GIANT_SCORPION, c -> new ScorpionRenderer<>(c, "giant_scorpion"));
+        renderers.registerRenderer(Content.SCORPLING, c -> new ScorpionRenderer<>(c, "scorpling"));
         renderers.registerRenderer(Content.TOWNSFOLK, TownsfolkRenderer::new);
         renderers.register(modBus);
         NeoForge.EVENT_BUS.addListener(GodbornClient::tick);
