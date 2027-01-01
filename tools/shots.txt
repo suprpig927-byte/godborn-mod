@@ -1,41 +1,106 @@
 op Dev
-execute as Dev run godborn god zeus
-effect give Dev minecraft:night_vision infinite 0 true
-effect give Dev minecraft:resistance infinite 4 true
 gamerule advance_time false
 time set 4000
 weather clear
-gamemode spectator Dev
-key F1
+gamerule spawn_mobs false
+difficulty normal
 goto oasis_town
-cam 20 30 75 8 0 8
-shot 01_town
-cam 20 12 52 18 0 30
-shot 03_lake
-cam 21 9 8 20 2 -12
-shot 04_inn
-cam 30 8 24 24 1 8
-shot 05_market
-cam 0 6 26 0 3 0
-shot 06_square
-cam -14 6 20 -18 2 5
-shot 07_glass
-goto oasis_town_ruined
-cam 20 50 92 10 0 12
-shot 11_ruin
-cam -60 30 50 0 0 5
-shot 12_ruin_west
-cam 32 9 52 18 0 36
-shot 13_boss_lake
-cam 0 7 36 0 1 0
-shot 14_ruin_square
-execute as @e[type=godborn:giant_scorpion,limit=1,sort=nearest] run data merge entity @s {NoAI:1b}
-execute as @e[type=godborn:giant_scorpion,limit=1,sort=nearest] at @s rotated ~ 0 run tp Dev ^4 ^3 ^9 facing entity @s eyes
-wait 3
-shot 15_boss
-execute as @e[type=godborn:scorpling,limit=1,sort=nearest] at @s rotated ~ 0 run tp Dev ^1 ^ ^2.5 facing entity @s feet
+stage scorpling
+kill @e[type=iron_golem]
+kill @e[type=godborn:scorpling]
+gamemode survival Dev
+key F1
+key F5
+gift zeus keraunos 1
+gift zeus tempest_sickle 3
+gift poseidon tidebreaker 1
+gift poseidon coral_blade 1
+gift hades soul_reaper 1
+gift hades bident 1
+gift ares warbringer 5
+gift ares drakon_spear 1
+gift athena pallas_spear 1
+gift athena gorgon_aegis 1
+gift hephaestus volcano_hammer 1
+gift hephaestus furnace_blade 5
+gift poseidon tritons_conch 0
+gift ares girdle_of_war 0
+gift athena olive_wreath 0
+gift hades helm_of_darkness 0
+effect clear Dev
+wait 8
+data get entity Dev Health
+clear Dev
+wait 9
+data get entity Dev Health
+kill @e[type=husk]
+execute as Dev run godborn god ares
+give Dev godborn:girdle_of_war
+damage Dev 1000 minecraft:mob_attack
+data get entity Dev Health
+effect give Dev minecraft:instant_health 1 5
+execute as Dev run godborn god hephaestus
+clear Dev
+item replace entity Dev weapon.mainhand with godborn:ember_of_lemnos
+give Dev raw_iron 12
+give Dev beef 5
+give Dev stick 3
+give Dev iron_pickaxe[damage=50]
+wait 1
+click 3
+wait 4
+data get entity Dev Inventory
+execute as Dev run godborn god zeus
+clear Dev
+item replace entity Dev weapon.mainhand with godborn:storm_feather
+click 3
 wait 2
-shot 16_scorpling
-stage giant_scorpion
-data merge entity @e[type=godborn:giant_scorpion,limit=1,sort=nearest] {NoAI:0b}
-burst 20_fight 45 giant_scorpion 1.9
+weather query
+shot 50_storm
+weather clear
+execute as Dev at @s run tp Dev ~ ~ ~ 180 45
+execute as Dev at @s run setblock ~ ~ ~-2 godborn:altar
+item replace entity Dev weapon.mainhand with godborn:minotaur_horn 4
+click 3
+wait 1
+click 3
+wait 1
+click 3
+wait 1
+click 3
+wait 1
+data get entity Dev Inventory
+data get entity Dev SelectedItem
+key F5
+key F5
+clear Dev
+give Dev godborn:keraunos
+give Dev godborn:tempest_sickle
+give Dev godborn:tidebreaker
+give Dev godborn:coral_blade
+give Dev godborn:soul_reaper
+give Dev godborn:bident
+give Dev godborn:warbringer
+give Dev godborn:drakon_spear
+give Dev godborn:pallas_spear
+give Dev godborn:gorgon_aegis
+give Dev godborn:volcano_hammer
+give Dev godborn:furnace_blade
+give Dev godborn:storm_feather
+give Dev godborn:tritons_conch
+give Dev godborn:helm_of_darkness
+give Dev godborn:girdle_of_war
+give Dev godborn:olive_wreath
+give Dev godborn:ember_of_lemnos
+key 1
+shot 60_first_spear
+key 7
+shot 61_first_sword
+item replace entity Dev weapon.mainhand with godborn:gorgon_aegis
+shot 62_first_shield
+item replace entity Dev weapon.mainhand with godborn:olive_wreath
+shot 63_first_relic
+key F1
+key e
+mouse 560 440
+shot 64_bag

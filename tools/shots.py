@@ -24,6 +24,18 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=120) as m:
             X, Z = int(base[0]), int(base[2]); f = lambda a, b, c, d, e, g, t: m.command(f'fill {X+a} {b} {Z+c} {X+d} {e} {Z+g} {t}')
             m.command(f'tp Dev {X+6} 206 {Z+6}'); time.sleep(3); f(-24, 199, -24, 24, 199, 24, 'minecraft:sandstone'); f(-24, 200, -24, 24, 200, 24, 'minecraft:sand'); f(-24, 201, -24, 24, 206, -24, 'godborn:desert_plaster'); f(-24, 201, -24, -24, 206, 24, 'godborn:desert_plaster')
             m.command(f'kill @e[type=godborn:{v}]'); time.sleep(2); m.command(f'summon godborn:{v} {X+4} 201 {Z+4}'); print(m.command(f'summon iron_golem {X-6} 201 {Z-8} {{attributes:[{{id:"minecraft:max_health",base:900}},{{id:"minecraft:attack_damage",base:0.1}},{{id:"minecraft:knockback_resistance",base:0.5}}],Health:900f}}'), flush=True)
+        elif k == 'gift':      # god, gift, how many normal hits first: try it out on some husks and report what happened
+            god, gift, hits = v.split(); X, Z = int(base[0]), int(base[2])
+            for q in ('kill @e[type=husk]', 'kill @e[type=item]', 'effect clear Dev', 'effect give Dev minecraft:resistance infinite 4 true', f'execute as Dev run godborn god {god}', 'execute as Dev run godborn cooldowns', 'clear Dev', f'item replace entity Dev weapon.mainhand with godborn:{gift}', f'tp Dev {X} 201 {Z+8} 180 8'): m.command(q)
+            time.sleep(1.5)
+            for a, b in ((0, 0), (-3, -2), (3, -2), (1, -5), (-5, 9)): m.command(f'summon husk {X+a}.5 201 {Z+b+5.5} {{NoAI:{1 if hits != "0" else 0}b,PersistenceRequired:1b,Tags:["t"],attributes:[{{id:"minecraft:max_health",base:70}}],Health:70f,equipment:{{}}}}')
+            hp = lambda: re.findall(r'(\d+\.\d+)f', m.command('execute as @e[type=husk,tag=t] run data get entity @s Health'))
+            time.sleep(.6); sh('import', '-window', 'root', f'shots/g_{gift}_0.png')
+            for i in range(int(hits)): sh('xdotool', 'click', '1'); time.sleep(1.1)
+            if int(hits): print('HITS', gift, hp(), flush=True); sh('import', '-window', 'root', f'shots/g_{gift}_1.png')
+            sh('xdotool', 'click', '3')
+            for i in (2, 3, 4): time.sleep(.12); sh('import', '-window', 'root', f'shots/g_{gift}_{i}.png')
+            time.sleep(1.2); print('USED', gift, hp(), m.command('data get entity Dev Health'), m.command('data get entity Dev active_effects')[:300], flush=True)
         elif k == 'burst':     # name, count, creature, distance: quick pictures of a fight
             name, n, who, far = v.split(); far = float(far)
             for i in range(int(n)):
