@@ -49,10 +49,10 @@ public record TownLook(boolean ruined, long seed, God god, boolean sandy, boolea
             if (state.is(Blocks.WATER)) return sunk ? air : Blocks.SAND.defaultBlockState();
             if (state.is(Blocks.CLAY)) return Blocks.PACKED_MUD.defaultBlockState();
             if (sunk && height <= 0 && state.is(Blocks.SAND)) return at(x, 3, z, s) < 0.5f ? Blocks.PACKED_MUD.defaultBlockState() : state;
-            if (state.is(Blocks.GRASS_BLOCK)) return at(x, 3, z, s) < 0.6f ? Blocks.COARSE_DIRT.defaultBlockState() : state;
+            if (state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.MOSS_BLOCK)) return at(x, 3, z, s) < 0.6f ? Blocks.COARSE_DIRT.defaultBlockState() : state;
             if (state.is(BlockTags.CROPS)) return at(x, 9, z, s) < 0.08f ? Blocks.DEAD_BUSH.defaultBlockState() : air;
             if (state.is(Blocks.FARMLAND)) return smooth(x, z, s + 5) < 0.5f ? Blocks.SAND.defaultBlockState() : Blocks.COARSE_DIRT.defaultBlockState();
-            if (state.is(Blocks.SUGAR_CANE) || state.is(Blocks.BLUE_ORCHID)) return air;
+            if (state.is(Blocks.SUGAR_CANE) || state.is(Blocks.BLUE_ORCHID) || state.is(Blocks.MOSS_CARPET) || state.is(Blocks.FLOWERING_AZALEA)) return air;
         }
         boolean burned = smooth(x, z, s + 5) < 0.62f;
         if (state.is(Blocks.WHEAT)) return burned ? at(x, 9, z, s) < 0.03f ? Blocks.CAMPFIRE.defaultBlockState() : air : state;
