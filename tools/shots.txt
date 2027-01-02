@@ -1,29 +1,24 @@
-mouse 516 398
-click 1
-shot 02_picked
+wait 2
 op Dev
-execute as Dev run godborn god demeter
-execute as Dev run godborn favor
+execute as Dev run godborn god zeus
 deop Dev
 gamerule advance_time false
 time set 4000
-goto oasis_town
-stage scorpling
-kill @e[type=iron_golem]
-kill @e[type=godborn:scorpling]
-gamemode survival Dev
-execute as Dev run godborn cooldowns
-execute as Dev at @s run tp Dev ~ 201 ~ 180 25
-execute as Dev at @s run fill ~-3 200 ~-6 ~3 200 ~-2 farmland[moisture=7]
-execute as Dev at @s run fill ~-3 201 ~-6 ~3 201 ~-2 wheat[age=0]
-shot 10_before
-key v
-shot 11_after
-execute as Dev at @s run fill ~-3 201 ~-6 ~3 201 ~-2 air replace wheat[age=7]
-execute as Dev at @s run fill ~-3 200 ~-6 ~3 200 ~-2 sand
+weather clear
+gamerule spawn_mobs false
+difficulty normal
+goto olive_hills
+sea water
+sail fishing_skiff 1
+sail merchant_ship 4
+sail war_trireme 5
+sail argo 5
+sail poseidons_chariot 1
 clear Dev
-execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:sunbow",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-60f,0f],equipment:{mainhand:{id:"godborn:moonbow",count:1}},hide_description:true}
-item replace entity Dev weapon.mainhand with godborn:moonbow
-execute as Dev at @s run tp Dev ~ 201 ~ 180 6
-shot 12_bows
+execute as Dev at @s run tp Dev ~ 203 ~ 180 35
+time set 14000
+sail charons_ferry 3
+time set 4000
+sea air
+sea lava
+sail charons_ferry 3
