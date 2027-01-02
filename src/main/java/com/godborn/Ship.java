@@ -80,7 +80,6 @@ public class Ship extends VehicleEntity {
         @Override protected void addAdditionalSaveData(ValueOutput out) {}
         @Override public boolean isPickable() { return !getParent().isRemoved(); }
         @Override public boolean shouldBeSaved() { return false; }
-        @Override public boolean is(Entity e) { return this == e || getParent() == e; }
         @Override public boolean canBeCollidedWith(Entity by) { return getParent().moored() && !(by instanceof Ship) && !(by instanceof Deck); }
         @Override public InteractionResult interact(Player p, InteractionHand hand, Vec3 at) { return getParent().interact(p, hand, at); }
         @Override public boolean hurtServer(ServerLevel level, DamageSource source, float amount) { return getParent().hurtServer(level, source, amount); }
@@ -174,7 +173,6 @@ public class Ship extends VehicleEntity {
     @Override public boolean isPushable() { return false; }
     @Override public boolean canCollideWith(Entity e) { return e instanceof Ship other && other != this && !isPassengerOfSameVehicle(e); }
     @Override public boolean canBeCollidedWith(Entity by) { return by instanceof Ship; }
-    @Override protected void checkFallDamage(double y, boolean ground, BlockState on, BlockPos at) { resetFallDistance(); }
     @Override public boolean fireImmune() { return kind == ShipKind.CHARONS_FERRY || super.fireImmune(); }
     @Override public boolean isOnFire() { return kind != ShipKind.CHARONS_FERRY && super.isOnFire(); }
 
@@ -234,6 +232,7 @@ public class Ship extends VehicleEntity {
         wasZ = getZ();
         still = moved < 0.01 && Math.abs(getYRot() - yRotO) < 0.05 ? Math.min(20, still + 1) : 0;
         placeDecks();
+        resetFallDistance();
         rowBefore = row;
         row += Math.min(0.28f, speed * 0.6f);
         if (level() instanceof ServerLevel level) serverTick(level);
