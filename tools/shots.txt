@@ -4,27 +4,28 @@ execute as Dev run godborn god zeus
 deop Dev
 gamerule advance_time false
 time set 4000
-weather clear
-gamerule spawn_mobs false
-difficulty normal
 goto olive_hills
 sea water
-execute as Dev at @s run tp Dev ~ 202 ~ 0 40
+execute as Dev at @s run tp Dev ~ 206 ~ 0 40
+execute as Dev at @s run setblock ~ 205 ~ glass
+execute as Dev at @s run fill ~ 200 ~ ~ 204 ~ glass
 item replace entity Dev weapon.mainhand with godborn:argo
+execute as Dev at @s run tp Dev ~ 201 ~ 0 50
 click 3
 wait 1
 execute if entity @e[type=godborn:argo]
-data get entity Dev Inventory
+execute as Dev at @s run tp Dev ~ 207 ~-9 0 20
 shot t_launched
 kill @e[type=godborn:argo]
+sail merchant_ship 2
 clear Dev
-sail fishing_skiff 1
-sail merchant_ship 4
-sail war_trireme 5
-sail argo 5
-sail poseidons_chariot 1
-clear Dev
-execute as Dev at @s run tp Dev ~ 203 ~ 180 35
+give Dev godborn:fishing_skiff
+give Dev godborn:merchant_ship
+give Dev godborn:war_trireme
+give Dev godborn:argo
+give Dev godborn:charons_ferry
+give Dev godborn:poseidons_chariot
 execute as Dev at @s run tp Dev ~ 210 ~ 180 30
 key e
+mouse 560 480
 shot 70_bag
