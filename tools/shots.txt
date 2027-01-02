@@ -9,6 +9,15 @@ gamerule spawn_mobs false
 difficulty normal
 goto olive_hills
 sea water
+execute as Dev at @s run tp Dev ~ 202 ~ 0 40
+item replace entity Dev weapon.mainhand with godborn:argo
+click 3
+wait 1
+execute if entity @e[type=godborn:argo]
+data get entity Dev Inventory
+shot t_launched
+kill @e[type=godborn:argo]
+clear Dev
 sail fishing_skiff 1
 sail merchant_ship 4
 sail war_trireme 5
@@ -16,9 +25,6 @@ sail argo 5
 sail poseidons_chariot 1
 clear Dev
 execute as Dev at @s run tp Dev ~ 203 ~ 180 35
-time set 14000
-sail charons_ferry 3
-time set 4000
-sea air
-sea lava
-sail charons_ferry 3
+execute as Dev at @s run tp Dev ~ 210 ~ 180 30
+key e
+shot 70_bag

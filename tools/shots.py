@@ -55,17 +55,17 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=120) as m:
             ship, crew = v.split(); X, Z = int(base[0]), int(base[2]); S = f'@e[type=godborn:{ship},limit=1,sort=nearest]'
             for q in ('kill @e[type=mannequin]', 'kill @e[type=drowned]', 'gamemode survival Dev', 'effect give Dev minecraft:resistance infinite 4 true', f'tp Dev {X+3} 202 {Z+40} 180 0', f'summon godborn:{ship} {X} 200.6 {Z+40} {{Rotation:[180f,0f]}}', f'ride Dev mount {S}'): print(m.command(q)[:120], flush=True)
             for i in range(int(crew)): m.command(f'summon mannequin {X} 204 {Z+40} {{Tags:["c{i}"],hide_description:true}}'); m.command(f'ride @e[tag=c{i},limit=1,sort=nearest] mount {S}')
-            img = lambda n: sh('import', '-window', 'root', f'shots/s_{ship}_{n}.png'); m.command(f'summon drowned {X} 200.3 {Z-8} {{NoAI:1b,NoGravity:1b,PersistenceRequired:1b,attributes:[{{id:"minecraft:max_health",base:200}}],Health:200f}}')
-            time.sleep(2); img('0_view'); sh('xdotool', 'key', 'F5'); m.command('rotate Dev 225 14'); time.sleep(1.5); img('1_side'); print('START', ship, pos(), flush=True)
-            if ship == 'war_trireme': m.command('rotate Dev 180 1'); time.sleep(.5); sh('xdotool', 'key', 'space'); time.sleep(1.5); print('BOLT', m.command('data get entity @e[type=drowned,limit=1] Health'), flush=True)
+            tap = lambda: (sh('xdotool', 'keydown', 'space'), time.sleep(.25), sh('xdotool', 'keyup', 'space')); img = lambda n: sh('import', '-window', 'root', f'shots/s_{ship}_{n}.png'); m.command(f'summon drowned {X} 200.3 {Z-8} {{NoAI:1b,NoGravity:1b,PersistenceRequired:1b,attributes:[{{id:"minecraft:max_health",base:200}}],Health:200f}}')
+            time.sleep(2); img('0_view'); m.command('rotate Dev 225 14'); time.sleep(1.5); img('1_side'); print('START', ship, pos(), flush=True)
+            if ship == 'war_trireme': m.command('rotate Dev 180 1'); time.sleep(.5); tap(); time.sleep(1.5); print('BOLT', m.command('data get entity @e[type=drowned,limit=1] Health'), flush=True)
             sh('xdotool', 'keydown', 'w'); time.sleep(2.5); img('2_going'); m.command('rotate Dev 215 20'); time.sleep(1.5); img('3_going'); print('SAILED', pos(), flush=True); time.sleep(3); print('RAM', m.command('data get entity @e[type=drowned,limit=1] Health'), pos(), flush=True)
             sh('xdotool', 'keydown', 'd'); time.sleep(3); img('4_turning'); print('TURNED', pos(), m.command(f'data get entity {S} Rotation'), flush=True); sh('xdotool', 'keyup', 'd'); time.sleep(6); sh('xdotool', 'keyup', 'w'); time.sleep(2); print('WALL', pos(), flush=True)
             if ship == 'poseidons_chariot':
                 m.command('rotate Dev 0 60'); sh('xdotool', 'keydown', 'w'); time.sleep(1.2); img('5_dive'); print('DIVE', pos(), flush=True); sh('xdotool', 'keyup', 'w'); sh('xdotool', 'keydown', 'space'); time.sleep(2.5); sh('xdotool', 'keyup', 'space'); print('RISE', pos(), flush=True)
-            sh('xdotool', 'key', 'F5'); sh('xdotool', 'key', 'F5'); time.sleep(.5)
+            sh('xdotool', 'key', 'F5'); sh('xdotool', 'key', 'F5'); time.sleep(.5); m.command(f'execute as Dev at @s rotated as {S} run rotate Dev ~ 5'); time.sleep(.5); img('5_helm')
             if ship in ('merchant_ship', 'argo'): sh('xdotool', 'key', 'e'); time.sleep(1); img('6_hold'); sh('xdotool', 'key', 'Escape'); time.sleep(.5)
             if ship == 'argo':
-                sh('xdotool', 'key', 'space'); time.sleep(1); img('7_home'); m.command('gamerule immediate_respawn true'); print(m.command('kill Dev')); time.sleep(9); img('8_woke'); print('WOKE', pos(), m.command(f'data get entity {S} Pos'), m.command('data get entity Dev Health'), flush=True)
+                tap(); time.sleep(.5); img('7_home'); m.command('gamerule immediate_respawn true'); print(m.command('kill Dev')); time.sleep(9); img('8_woke'); print('WOKE', pos(), m.command(f'data get entity {S} Pos'), m.command('data get entity Dev Health'), flush=True)
             sh('xdotool', 'keydown', 'Shift_L'); time.sleep(.4); sh('xdotool', 'keyup', 'Shift_L'); time.sleep(2); m.command('rotate Dev 200 25'); time.sleep(1); img('9_deck'); print('OFF', pos(), m.command(f'data get entity {S} Pos'), flush=True)
             m.command(f'kill {S}'); m.command('kill @e[type=item]')
         elif k == 'burst':     # name, count, creature, distance: quick pictures of a fight
