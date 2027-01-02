@@ -51,7 +51,7 @@ public class GodbornClient {
         renderers.registerRenderer(Content.GIANT_SCORPION, c -> new ScorpionRenderer<>(c, "giant_scorpion"));
         renderers.registerRenderer(Content.SCORPLING, c -> new ScorpionRenderer<>(c, "scorpling"));
         renderers.registerRenderer(Content.TOWNSFOLK, TownsfolkRenderer::new);
-        for (var type : Content.SHIP_TYPES.values()) renderers.registerRenderer(type, ShipRenderer::new);
+        for (ShipKind k : ShipKind.values()) renderers.registerRenderer(Content.SHIP_TYPES.get(k), c -> new ShipRenderer(c, k));
         renderers.register(modBus);
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent e) -> {
             if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Ship s) e.setDistance(Math.max(e.getDistance(), 4 + (float) s.kind.length * 1.3f));

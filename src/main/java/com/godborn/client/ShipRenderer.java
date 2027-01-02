@@ -37,10 +37,10 @@ public class ShipRenderer extends EntityRenderer<Ship, ShipRenderer.State> {
     private record Part(float x, float y, float z, int side, int count, float[] data, int[] color, boolean[] glow) {}
     private static final Map<ShipKind, Part[]> MODELS = new EnumMap<>(ShipKind.class);
 
-    public ShipRenderer(EntityRendererProvider.Context context) {
+    public ShipRenderer(EntityRendererProvider.Context context, ShipKind kind) {
         super(context);
         shadowRadius = 0;
-        MODELS.clear();
+        MODELS.remove(kind);      // read it again, in case a resource pack changed it
     }
 
     private static Part[] model(ShipKind kind) { return MODELS.computeIfAbsent(kind, ShipRenderer::load); }
