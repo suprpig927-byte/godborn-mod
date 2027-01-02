@@ -336,7 +336,7 @@ public final class Gifts {
                 for (int r = 2; r <= 6; r += 2) ring(p, r, new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, net.minecraft.world.level.block.Blocks.OAK_LEAVES.defaultBlockState()), r * 16);
                 Powers.sound(p, SoundEvents.CAVE_VINES_PICK_BERRIES, 1.5f, 0.5f);
             }
-            case SUNBOW -> shoot(p, 0, 3.2f, 3.2 * power, true);
+            case SUNBOW -> shoot(p, 0, 3.2f, 2.3 * power, true);
             case MOONBOW -> { for (int i = -1; i <= 1; i++) shoot(p, i * 7, 3f, 2.4 * power, false); }
             case SUN_DISC -> {
                 for (LivingEntity e : Powers.near(p, p.position(), 14)) {

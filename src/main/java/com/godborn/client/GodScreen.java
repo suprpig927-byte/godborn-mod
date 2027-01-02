@@ -47,7 +47,7 @@ public class GodScreen extends Screen {
             boolean over = Draw.in(mx, my, cx, cy, CARD, TALL), chosen = picked.equals(god.id());
             if (over) shown = god.id();
             g.fill(cx, cy, cx + CARD, cy + TALL, over || chosen ? 0xFF452C22 : 0xFF2E2020);
-            g.outline(cx, cy, CARD, CARD + 12, chosen ? god.color : over ? 0xFFB9BECC : 0xFF3A3D4A);
+            g.outline(cx, cy, CARD, TALL, chosen ? god.color : over ? 0xFFB9BECC : 0xFF3A3D4A);
             Draw.sigil(g, god, cx + 14, cy + 2, 32);
             g.centeredText(font, god.title, cx + CARD / 2, cy + TALL - 10, god.color);
         }

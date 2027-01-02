@@ -345,7 +345,7 @@ def both_hands(third, first):
 HOLD = both_hands(([0, -90, -35], [0, 3, 2.6], .85), ([0, -90, -20], [1.8, 1.9, 0], .44))
 SMALL = both_hands(([90, 180, 0], [0, 3.5, 2], .5), ([0, -20, 0], [1.6, 2.6, 0], .34))
 SHIELD = both_hands(([90, 180, 0], [0, 4, 1], .9), ([0, -12, 6], [1, 1.6, 0], .42))
-BOW = both_hands(([0, -90, 10], [0, 1, 0], .8), ([0, -100, 8], [1.4, 1.6, 0], .44))
+BOW = both_hands(([0, -90, 90], [0, 2, 1], .8), ([0, 96, -6], [1.2, 2.4, 0], .5)); BOW['thirdperson_lefthand'] = BOW['thirdperson_righthand']; BOW['firstperson_lefthand'] = BOW['firstperson_righthand']
 
 def model(name):
     parts = GIFTS[name][0]().parts; els = []
