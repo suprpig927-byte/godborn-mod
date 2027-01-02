@@ -32,6 +32,7 @@ public final class Events {
             if (!(e.getEntity() instanceof ServerPlayer p)) return;
             Progress.applyStats(p);
             if (!e.isEndConquered()) p.setHealth(p.getMaxHealth());      // wake up with your bonus hearts filled
+            if (!e.isEndConquered()) Ships.onRespawn(p);
         });
         bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
             if (!(e.getEntity() instanceof ServerPlayer p)) return;
@@ -57,7 +58,7 @@ public final class Events {
         bus.addListener(Magic::onTarget);
         bus.addListener(Magic::onEat);
         bus.addListener(Allies::onJoin);
-        bus.addListener((ServerStoppingEvent e) -> { Allies.clear(); Gifts.clear(); Magic.clear(); });
+        bus.addListener((ServerStoppingEvent e) -> { Allies.clear(); Gifts.clear(); Magic.clear(); Ships.clear(); });
         bus.addListener(GreekVillages::onServerStart);
         bus.addListener(GodbornCommand::register);
     }
@@ -68,6 +69,7 @@ public final class Events {
             Hunt.tick(p);
             TownData.visit(p);
         }
+        Ships.tick(p);
         GodData d = GodData.of(p);
         God god = d.parent();
         if (god == null) return;

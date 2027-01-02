@@ -53,6 +53,8 @@ with MCRcon('127.0.0.1', 'test', port=25575, timeout=240) as m:
             mended = run(f'fill {p[0] + 6} 55 {p[1] + 20} {p[0] + 9} 154 {p[1] + 78} minecraft:gold_block replace minecraft:{hole}')
             left = re.search(r'filled (\d+)', mended); check('the road was mended', not left or int(left[1]) < 6)     # a few natural patches may sit under it
         check(f'the people are back in {n}', count(f'type=godborn:townsfolk,{near(p, 100)}') >= 12)
+    for ship in ('fishing_skiff', 'merchant_ship', 'war_trireme', 'argo', 'charons_ferry', 'poseidons_chariot'):
+        run(f'summon godborn:{ship} 8 150 8', 0.5); check(f'{ship} launches', count(f'type=godborn:{ship}') == 1); run(f'kill @e[type=godborn:{ship}]', 0.5)
     run('summon godborn:minotaur 8 150 8'); run('setblock 8 149 8 godborn:altar')
     check('labyrinth treasure', 'Dropped' in run('loot spawn 8 150 8 loot godborn:chests/labyrinth'))
     for c in ('town', 'temple', 'bakery', 'olive_press', 'winery', 'granary', 'caravan', 'glassworks', 'dye_works', 'spice_market'): check(c + ' treasure', 'Dropped' in run(f'loot spawn 8 150 8 loot godborn:chests/{c}', 0.2))

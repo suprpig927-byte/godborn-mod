@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "G": "minecraft:gold_block",
+    "B": "#minecraft:beds",
+    "S": "godborn:merchant_ship",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "WWW",
+    "GSB",
+    "LLL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:argo"
+  }
+}

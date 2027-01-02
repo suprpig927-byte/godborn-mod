@@ -17,6 +17,7 @@ public class Godborn {
     public Godborn(IEventBus modBus) {
         Hunt.init();
         Gifts.init();
+        Ships.init();
         GodData.ATTACHMENTS.register(modBus);
         Content.register(modBus);
         Labyrinth.register(modBus);
