@@ -60,6 +60,8 @@ public class GodbornClient {
     }
 
     private static boolean jumping;
+    /** How the captain was looking at the world before taking the helm. */
+    private static net.minecraft.client.CameraType ashore;
 
     /** Passes the captain's keys on to the ship. */
     private static void sail(net.minecraft.client.player.LocalPlayer p) {
@@ -67,7 +69,16 @@ public class GodbornClient {
         boolean jump = keys.jump() && p.getVehicle() instanceof Ship;
         if (jump && !jumping) ClientPacketDistributor.sendToServer(new Net.ShipAction());
         jumping = jump;
-        if (!(p.getVehicle() instanceof Ship s) || s.getControllingPassenger() != p) return;
+        var options = Minecraft.getInstance().options;
+        if (!(p.getVehicle() instanceof Ship s) || s.getControllingPassenger() != p) {
+            if (ashore != null) options.setCameraType(ashore);
+            ashore = null;
+            return;
+        }
+        if (ashore == null) {        // show the captain the whole ship. F5 still works as usual
+            ashore = options.getCameraType();
+            options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        }
         float go = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0), lift = 0;
         if (s.kind == ShipKind.POSEIDONS_CHARIOT) lift = jump ? 1 : go > 0 && p.getXRot() > 25 ? -Math.min(1, (p.getXRot() - 10) / 50) : go > 0 && p.getXRot() < -15 ? Math.min(1, -p.getXRot() / 50) : 0;
         s.steer((keys.right() ? 1 : 0) - (keys.left() ? 1 : 0), go, lift);

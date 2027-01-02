@@ -56,7 +56,7 @@ public class Ship extends VehicleEntity {
         blocksBuilding = true;
         int n = Math.max(2, (int) Math.ceil(kind.length / kind.width * 1.15));
         decks = new Deck[n];
-        for (int i = 0; i < n; i++) decks[i] = new Deck(this, (2 * i + 1 - n) * (kind.length - kind.width * 0.6) / n);
+        for (int i = 0; i < n; i++) decks[i] = new Deck(this, (2.0 * i / (n - 1) - 1) * (kind.length - kind.width * 0.8));
     }
 
     // ------------------------------------------------------------------ the deck
@@ -152,7 +152,8 @@ public class Ship extends VehicleEntity {
             }
         }
         still = 20;
-        return spot(0.5, kind.deck + 0.05, 0);
+        Vec3 free = kind.seats.get(1);       // the second seat is always an open bit of deck
+        return spot(free.x, kind.deck + 0.05, free.z);
     }
 
     @Override
@@ -260,7 +261,12 @@ public class Ship extends VehicleEntity {
 
         int now = stuck(getX(), getY(), getZ(), getYRot());
         if (spin != 0) {
-            if (stuck(getX(), getY(), getZ(), getYRot() + spin) > now) spin = 0;
+            if (stuck(getX(), getY(), getZ(), getYRot() + spin) > now) {
+                double back = pace > 0 || go > 0 ? -0.15 : 0.15, bx = getX() + forwardX() * back, bz = getZ() + forwardZ() * back;      // ease away from the wall to make room to turn
+                if (stuck(bx, getY(), bz, getYRot()) <= now) setPos(bx, getY(), bz);
+                spin = 0;
+                pace = 0;
+            }
             setYRot(getYRot() + spin);
         }
         double x = forwardX() * pace, z = forwardZ() * pace;
