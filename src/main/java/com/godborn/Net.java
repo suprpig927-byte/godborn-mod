@@ -46,6 +46,13 @@ public final class Net {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    /** "I pressed jump on a ship." */
+    public record ShipAction() implements CustomPacketPayload {
+        public static final Type<ShipAction> TYPE = new Type<>(Godborn.id("ship_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ShipAction> CODEC = StreamCodec.unit(new ShipAction());
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar r = event.registrar("1");
         r.playToServer(UsePower.TYPE, UsePower.CODEC, (m, ctx) -> {
@@ -59,6 +66,9 @@ public final class Net {
                 case MenuAction.RESPEC -> Progress.respec(p);
                 default -> {}
             }
+        });
+        r.playToServer(ShipAction.TYPE, ShipAction.CODEC, (m, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer p && p.getVehicle() instanceof Ship s) s.action(p);
         });
         r.playToClient(Impulse.TYPE, Impulse.CODEC, (m, ctx) -> ctx.player().setDeltaMovement(new Vec3(m.x(), m.y(), m.z())));
     }

@@ -4,6 +4,8 @@ import com.godborn.Content;
 import com.godborn.GodData;
 import com.godborn.Godborn;
 import com.godborn.Net;
+import com.godborn.Ship;
+import com.godborn.ShipKind;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -49,8 +51,26 @@ public class GodbornClient {
         renderers.registerRenderer(Content.GIANT_SCORPION, c -> new ScorpionRenderer<>(c, "giant_scorpion"));
         renderers.registerRenderer(Content.SCORPLING, c -> new ScorpionRenderer<>(c, "scorpling"));
         renderers.registerRenderer(Content.TOWNSFOLK, TownsfolkRenderer::new);
+        for (var type : Content.SHIP_TYPES.values()) renderers.registerRenderer(type, ShipRenderer::new);
         renderers.register(modBus);
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.CalculateDetachedCameraDistanceEvent e) -> {
+            if (Minecraft.getInstance().player != null && Minecraft.getInstance().player.getVehicle() instanceof Ship s) e.setDistance(Math.max(e.getDistance(), 4 + (float) s.kind.length * 1.3f));
+        });
         NeoForge.EVENT_BUS.addListener(GodbornClient::tick);
+    }
+
+    private static boolean jumping;
+
+    /** Passes the captain's keys on to the ship. */
+    private static void sail(net.minecraft.client.player.LocalPlayer p) {
+        var keys = p.input.keyPresses;
+        boolean jump = keys.jump() && p.getVehicle() instanceof Ship;
+        if (jump && !jumping) ClientPacketDistributor.sendToServer(new Net.ShipAction());
+        jumping = jump;
+        if (!(p.getVehicle() instanceof Ship s) || s.getControllingPassenger() != p) return;
+        float go = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0), lift = 0;
+        if (s.kind == ShipKind.POSEIDONS_CHARIOT) lift = jump ? 1 : go > 0 && p.getXRot() > 25 ? -Math.min(1, (p.getXRot() - 10) / 50) : go > 0 && p.getXRot() < -15 ? Math.min(1, -p.getXRot() / 50) : 0;
+        s.steer((keys.right() ? 1 : 0) - (keys.left() ? 1 : 0), go, lift);
     }
 
     private static void tick(ClientTickEvent.Post event) {
@@ -59,6 +79,7 @@ public class GodbornClient {
             waited = 0;
             return;
         }
+        sail(mc.player);
         boolean mortal = GodData.of(mc.player).god().isEmpty();
         if (mortal && waited < 60 && ++waited == 60) {
             if (mc.gui.screen() == null) mc.gui.setScreen(new GodScreen());

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "minecraft:nautilus_shell",
+    "H": "minecraft:heart_of_the_sea",
+    "G": "minecraft:gold_ingot",
+    "C": "minecraft:prismarine_crystals",
+    "S": "godborn:fishing_skiff"
+  },
+  "pattern": [
+    "NHN",
+    "GSG",
+    "CCC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:poseidons_chariot"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "C": "minecraft:chest",
+    "S": "godborn:fishing_skiff",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "WWW",
+    "CSC",
+    "LLL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:merchant_ship"
+  }
+}

@@ -124,6 +124,20 @@ public final class Content {
     public static final DeferredHolder<EntityType<?>, EntityType<Townsfolk>> TOWNSFOLK = ENTITIES.registerEntityType("townsfolk", Townsfolk::new,
             MobCategory.MISC, b -> b.sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
 
+    /** The ships, big enough in the middle to click. {@link Ship.Deck} covers the rest of the hull. */
+    public static final java.util.Map<ShipKind, DeferredHolder<EntityType<?>, EntityType<Ship>>> SHIP_TYPES = new java.util.EnumMap<>(ShipKind.class);
+    public static final java.util.Map<ShipKind, DeferredItem<Ships.ShipItem>> SHIPS = new java.util.EnumMap<>(ShipKind.class);
+    static {
+        for (ShipKind k : ShipKind.values()) {
+            SHIP_TYPES.put(k, ENTITIES.registerEntityType(k.id(), (EntityType<Ship> type, net.minecraft.world.level.Level level) -> k.slots > 0 ? new CargoShip(type, level, k) : new Ship(type, level, k),
+                    MobCategory.MISC, b -> {
+                        b.sized((float) k.width * 1.6f, (float) (k.deck + ShipKind.DRAFT)).clientTrackingRange(12).noLootTable();
+                        return k == ShipKind.CHARONS_FERRY ? b.fireImmune() : b;
+                    }));
+            SHIPS.put(k, ITEMS.registerItem(k.id(), p -> new Ships.ShipItem(k, p)));
+        }
+    }
+
     // ------------------------------------------------------------------ food from the towns
 
     private static DeferredItem<Item> food(String name, int hunger, float saturation, boolean drink, MobEffectInstance... effects) {
@@ -200,6 +214,7 @@ public final class Content {
                 out.accept(SCORPION_STINGER.get());
                 out.accept(VENOM_BLADE.get());
                 for (DeferredItem<GiftItem> g : GIFTS.values()) out.accept(g.get());
+                for (DeferredItem<Ships.ShipItem> s : SHIPS.values()) out.accept(s.get());
                 out.accept(GIANT_SCORPION_EGG.get());
                 out.accept(SCORPLING_EGG.get());
                 out.accept(MINOTAUR_EGG.get());

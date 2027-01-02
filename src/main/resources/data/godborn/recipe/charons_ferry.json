@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "B": "minecraft:bone_block",
+    "A": "minecraft:soul_lantern",
+    "O": "minecraft:crying_obsidian",
+    "S": "godborn:fishing_skiff"
+  },
+  "pattern": [
+    "BBB",
+    "ASA",
+    "OOO"
+  ],
+  "result": {
+    "count": 1,
+    "id": "godborn:charons_ferry"
+  }
+}

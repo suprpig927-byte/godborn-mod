@@ -202,7 +202,8 @@ TOWN = [n + '_sign' for n in SHOPS] + ['patron_banner', 'patron_statue', 'notice
 FOOD = ['olives', 'olive_oil', 'wine', 'baklava', 'heros_loaf', 'dates', 'honeyed_dates', 'sun_spice']
 blocks = ['altar', 'marble', 'marble_bricks', 'marble_pillar', 'marble_stairs', 'marble_slab', 'roof_tiles', 'roof_tile_stairs', 'roof_tile_slab', 'paving_slab', 'teal_tiles', 'teal_tile_slab'] + PLAIN + TOWN
 for n in blocks: js(f'{A}/items/{n}.json', {'model': {'type': 'minecraft:model', 'model': g + n + ('_athena' if n.startswith('patron') else '')}})
-ITEMS = ['bull_idol', 'minotaur_horn', 'minotaur_spawn_egg', 'labrys', 'cyclops_eye', 'cyclops_spawn_egg', 'townsfolk_spawn_egg', 'scorpion_stinger', 'venom_blade', 'giant_scorpion_spawn_egg', 'scorpling_spawn_egg'] + FOOD
+SHIPS = {'fishing_skiff': 'Fishing Skiff', 'merchant_ship': 'Merchant Ship', 'war_trireme': 'War Trireme', 'argo': 'The Argo', 'charons_ferry': "Charon's Ferry", 'poseidons_chariot': "Poseidon's Chariot"}
+ITEMS = ['bull_idol', 'minotaur_horn', 'minotaur_spawn_egg', 'labrys', 'cyclops_eye', 'cyclops_spawn_egg', 'townsfolk_spawn_egg', 'scorpion_stinger', 'venom_blade', 'giant_scorpion_spawn_egg', 'scorpling_spawn_egg'] + FOOD + list(SHIPS)
 for n in ITEMS:
     js(f'{A}/items/{n}.json', {'model': {'type': 'minecraft:model', 'model': 'godborn:item/' + n}})
     js(f'{A}/models/item/{n}.json', {'parent': 'minecraft:item/' + ('handheld' if n in ('labrys', 'venom_blade') else 'generated'), 'textures': {'layer0': 'godborn:item/' + n}})
@@ -211,6 +212,7 @@ lang = {f'block.godborn.{n}': title(n) for n in blocks}
 lang.update({f'item.godborn.{n}': title(n) for n in ITEMS})
 lang.update({'block.godborn.altar': 'Altar of the Gods', 'entity.godborn.minotaur': 'The Minotaur', 'entity.godborn.cyclops': 'The Cyclops', 'entity.godborn.townsfolk': 'Townsperson', 'entity.godborn.giant_scorpion': 'The Giant Scorpion', 'entity.godborn.scorpling': 'Scorpling', 'item.godborn.heros_loaf': "Hero's Loaf", 'item.godborn.cyclops_eye': "Cyclops' Eye", 'itemGroup.godborn': 'Godborn', 'key.category.godborn.godborn': 'Godborn',
              'key.godborn.menu': 'Godborn Menu', 'key.godborn.power_1': 'First Power', 'key.godborn.power_2': 'Second Power'})
+for n, t in SHIPS.items(): lang['item.godborn.' + n] = lang['entity.godborn.' + n] = t
 js(f'{A}/lang/en_us.json', lang)
 
 # ---------------------------------------------------------------- recipes, loot, tags, world
@@ -246,6 +248,13 @@ js(f'{D}/worldgen/structure_set/labyrinths.json', {'placement': {'type': it + 'r
 
 # ---------------------------------------------------------------- towns
 q = lambda n: it + n
+L, W = '#minecraft:logs', '#minecraft:wool'
+shaped('fishing_skiff', [' W ', 'PSP', 'PPP'], {'W': W, 'S': q('stick'), 'P': '#minecraft:planks'}, 1, 'misc')
+shaped('merchant_ship', ['WWW', 'CSC', 'LLL'], {'W': W, 'C': q('chest'), 'S': gb + 'fishing_skiff', 'L': L}, 1, 'misc')
+shaped('war_trireme', ['WWW', 'XSC', 'LLL'], {'W': W, 'X': q('crossbow'), 'C': q('copper_block'), 'S': gb + 'fishing_skiff', 'L': L}, 1, 'misc')
+shaped('argo', ['WWW', 'GSB', 'LLL'], {'W': W, 'G': q('gold_block'), 'B': '#minecraft:beds', 'S': gb + 'merchant_ship', 'L': L}, 1, 'misc')
+shaped('charons_ferry', ['BBB', 'ASA', 'OOO'], {'B': q('bone_block'), 'A': q('soul_lantern'), 'O': q('crying_obsidian'), 'S': gb + 'fishing_skiff'}, 1, 'misc')
+shaped('poseidons_chariot', ['NHN', 'GSG', 'CCC'], {'N': q('nautilus_shell'), 'H': q('heart_of_the_sea'), 'G': q('gold_ingot'), 'C': q('prismarine_crystals'), 'S': gb + 'fishing_skiff'}, 1, 'misc')
 def many(n, pat, key, count=1): shaped(n, pat, key, count)
 many('plaster', ['CCC', 'CSC', 'CCC'], {'C': q('calcite'), 'S': q('sand')}, 8); many('fieldstone', ['CS', 'SC'], {'C': q('cobblestone'), 'S': q('sandstone')}, 4); many('paving', ['##', '##'], {'#': gb + 'fieldstone'}, 4)
 many('desert_plaster', ['SSS', 'SCS', 'SSS'], {'C': q('calcite'), 'S': q('sand')}, 8); many('desert_brick', ['CS', 'SC'], {'C': q('terracotta'), 'S': q('sandstone')}, 4); many('teal_tiles', ['TTT', 'TDT', 'TTT'], {'T': gb + 'roof_tiles', 'D': q('cyan_dye')}, 8)
