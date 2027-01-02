@@ -212,6 +212,8 @@ lang = {f'block.godborn.{n}': title(n) for n in blocks}
 lang.update({f'item.godborn.{n}': title(n) for n in ITEMS})
 lang.update({'block.godborn.altar': 'Altar of the Gods', 'entity.godborn.minotaur': 'The Minotaur', 'entity.godborn.cyclops': 'The Cyclops', 'entity.godborn.townsfolk': 'Townsperson', 'entity.godborn.giant_scorpion': 'The Giant Scorpion', 'entity.godborn.scorpling': 'Scorpling', 'item.godborn.heros_loaf': "Hero's Loaf", 'item.godborn.cyclops_eye': "Cyclops' Eye", 'itemGroup.godborn': 'Godborn', 'key.category.godborn.godborn': 'Godborn',
              'key.godborn.menu': 'Godborn Menu', 'key.godborn.power_1': 'First Power', 'key.godborn.power_2': 'Second Power'})
+import shutil
+for n in SHIPS: shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art', 'item', n + '.png'), f'{A}/textures/item/{n}.png')
 for n, t in SHIPS.items(): lang['item.godborn.' + n] = lang['entity.godborn.' + n] = t
 js(f'{A}/lang/en_us.json', lang)
 

@@ -152,7 +152,7 @@ public class Ship extends VehicleEntity {
             }
         }
         still = 20;
-        Vec3 free = kind.seats.get(1);       // the second seat is always an open bit of deck
+        Vec3 free = kind.seats.get(Math.max(1, Math.min(kind.seats.size() - 1, getPassengers().size())));       // an empty seat is always an open bit of deck
         return spot(free.x, kind.deck + 0.05, free.z);
     }
 
