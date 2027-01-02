@@ -1,121 +1,29 @@
-wait 2
-mouse 516 300
-shot 01_hera
-mouse 516 398
-shot 01_aphrodite
-mouse 260 496
-shot 01_dionysus
 mouse 516 398
 click 1
 shot 02_picked
 op Dev
-execute as Dev run godborn god zeus
+execute as Dev run godborn god demeter
+execute as Dev run godborn favor
 deop Dev
 gamerule advance_time false
 time set 4000
-weather clear
-gamerule spawn_mobs false
-difficulty normal
 goto oasis_town
 stage scorpling
 kill @e[type=iron_golem]
 kill @e[type=godborn:scorpling]
 gamemode survival Dev
-power hera r 0
-power hera v 0
-power demeter r 0
-power demeter v 0
-power apollo r 0
-power apollo v 0
-power artemis r 0
-power artemis v 1
-power aphrodite r 1
-power aphrodite v 0
-power hermes r 0
-power hermes v 0
-power dionysus r 0
-power dionysus v 0
-power hestia r 0
-power hestia v 0
-gift hera peacock_scepter 1
-gift hera argus_blade 1
-gift hera hesperides_apple 0
-gift demeter harvest_flail 1
-gift demeter briar_staff 1
-gift demeter cornucopia 0
-gift apollo sunbow 1
-gift apollo golden_lyre 1
-gift apollo sun_disc 0
-gift artemis moonbow 1
-gift artemis moonfang 1
-gift artemis silver_stag 0
-gift aphrodite rose_whip 1
-gift aphrodite heartpiercer 1
-gift aphrodite mirror_of_aphrodite 0
-gift hermes caduceus 4
-gift hermes harpe_of_hermes 1
-gift hermes talaria 0
-gift dionysus thyrsus 1
-gift dionysus panther_claws 1
-gift dionysus endless_kylix 0
-gift hestia hearthkeeper 1
-gift hestia skillet 1
-gift hestia eternal_flame 0
-kill @e[type=husk]
-key F1
-kill @e[type=mannequin]
-execute as Dev at @s run tp Dev ~ 201 ~ 180 6
-execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:peacock_scepter",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~0 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:hesperides_apple",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:argus_blade",count:1}},hide_description:true}
-wait 2
-shot h_hera
-kill @e[type=mannequin]
-execute as Dev at @s run tp Dev ~ 201 ~ 180 6
-execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:harvest_flail",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~0 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:cornucopia",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:briar_staff",count:1}},hide_description:true}
-wait 2
-shot h_demeter
-kill @e[type=mannequin]
-execute as Dev at @s run tp Dev ~ 201 ~ 180 6
+execute as Dev run godborn cooldowns
+execute as Dev at @s run tp Dev ~ 201 ~ 180 25
+execute as Dev at @s run fill ~-3 200 ~-6 ~3 200 ~-2 farmland[moisture=7]
+execute as Dev at @s run fill ~-3 201 ~-6 ~3 201 ~-2 wheat[age=0]
+shot 10_before
+key v
+shot 11_after
+execute as Dev at @s run fill ~-3 201 ~-6 ~3 201 ~-2 air replace wheat[age=7]
+execute as Dev at @s run fill ~-3 200 ~-6 ~3 200 ~-2 sand
+clear Dev
 execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:sunbow",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~0 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:sun_disc",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:golden_lyre",count:1}},hide_description:true}
-wait 2
-shot h_apollo
-kill @e[type=mannequin]
+execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-60f,0f],equipment:{mainhand:{id:"godborn:moonbow",count:1}},hide_description:true}
+item replace entity Dev weapon.mainhand with godborn:moonbow
 execute as Dev at @s run tp Dev ~ 201 ~ 180 6
-execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:moonbow",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~0 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:silver_stag",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:moonfang",count:1}},hide_description:true}
-wait 2
-shot h_artemis
-kill @e[type=mannequin]
-execute as Dev at @s run tp Dev ~ 201 ~ 180 6
-execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:rose_whip",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~0 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:mirror_of_aphrodite",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:heartpiercer",count:1}},hide_description:true}
-wait 2
-shot h_aphrodite
-kill @e[type=mannequin]
-execute as Dev at @s run tp Dev ~ 201 ~ 180 6
-execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:caduceus",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~0 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:talaria",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:harpe_of_hermes",count:1}},hide_description:true}
-wait 2
-shot h_hermes
-kill @e[type=mannequin]
-execute as Dev at @s run tp Dev ~ 201 ~ 180 6
-execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:thyrsus",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~0 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:endless_kylix",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:panther_claws",count:1}},hide_description:true}
-wait 2
-shot h_dionysus
-kill @e[type=mannequin]
-execute as Dev at @s run tp Dev ~ 201 ~ 180 6
-execute as Dev at @s run summon mannequin ~-1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:hearthkeeper",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~0 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:eternal_flame",count:1}},hide_description:true}
-execute as Dev at @s run summon mannequin ~1.7 201 ~-3 {Rotation:[-40f,0f],equipment:{mainhand:{id:"godborn:skillet",count:1}},hide_description:true}
-wait 2
-shot h_hestia
+shot 12_bows
