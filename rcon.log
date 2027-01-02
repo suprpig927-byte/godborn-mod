@@ -1,0 +1,70 @@
+op Dev => Made Dev a server operator
+
+execute as Dev run godborn god zeus => Your parent is now Zeus.
+
+deop Dev => Made Dev no longer a server operator
+
+gamerule advance_time false => Game rule advance_time is now set to false
+
+time set 4000 => Set minecraft:overworld to 4000 tick(s)
+
+LOCATE olive_hills The nearest godborn:olive_hills is at [1072, ~, -400] (1339 blocks away)
+
+BASE [1079, 65.0, -393]
+SEA Successfully filled 14641 block(s)
+
+execute as Dev at @s run tp Dev ~ 206 ~ 0 40 => Teleported Dev to 1079.500000, 206.000000, -392.500000
+
+execute as Dev at @s run setblock ~ 205 ~ glass => Changed the block at 1079, 205, -393
+
+execute as Dev at @s run fill ~ 200 ~ ~ 204 ~ glass => Successfully filled 5 block(s)
+
+item replace entity Dev weapon.mainhand with godborn:argo => Replaced 1 slot(s) on Dev with [The Argo]
+
+execute as Dev at @s run tp Dev ~ 201 ~ 0 50 => Teleported Dev to 1079.500000, 201.000000, -392.500000
+
+execute if entity @e[type=godborn:argo] => Test failed
+
+execute as Dev at @s run tp Dev ~ 207 ~-9 0 20 => Teleported Dev to 1079.500000, 207.000000, -401.500000
+
+kill @e[type=godborn:argo] => No entity was found
+
+No entity was found
+
+No entity was found
+
+Set Dev's game mode to Survival Mode
+
+Applied effect 1 to Dev
+
+Teleported Dev to 1082.500000, 202.000000, -352.500000
+
+Summoned new Merchant Ship
+
+Dev started riding Merchant Ship
+
+START merchant_ship [1079.5, 203.5688854980469, -352.5]
+SAILED [1079.5, 203.5688854980469, -381.53010978456587]
+RAM Drowned has the following entity data: 200.0f
+ [1079.5, 203.5688854980469, -385.9988669404338]
+TURNED [1085.2913625894926, 203.5688854980469, -391.62306581172817] Merchant Ship has the following entity data: [-112.89319f, 0.0f]
+
+WALL [1125.929500037194, 203.5688854980469, -404.842503357226]
+OFF [1127.328704885488, 201.9888854980469, -406.97702324322773] Merchant Ship has the following entity data: [1127.821350256104d, 200.4888854980469d, -405.4547550215235d]
+
+clear Dev => Removed 1 item(s) from player Dev
+
+give Dev godborn:fishing_skiff => Gave 1 [Fishing Skiff] to Dev
+
+give Dev godborn:merchant_ship => Gave 1 [Merchant Ship] to Dev
+
+give Dev godborn:war_trireme => Gave 1 [War Trireme] to Dev
+
+give Dev godborn:argo => Gave 1 [The Argo] to Dev
+
+give Dev godborn:charons_ferry => Gave 1 [Charon's Ferry] to Dev
+
+give Dev godborn:poseidons_chariot => Gave 1 [Poseidon's Chariot] to Dev
+
+execute as Dev at @s run tp Dev ~ 210 ~ 180 30 => Teleported Dev to 1127.328705, 210.000000, -406.977023
+
